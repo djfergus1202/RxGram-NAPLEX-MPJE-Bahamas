@@ -1,4 +1,4 @@
-// RxGram — Instagram-Style NAPLEX (200) • MPJE (8×100) • Bahamas Ch. 227 (100)
+// Rx Coach — UI: NAPLEX (200×220 Qs) • MPJE (8×100×100 Qs) • Bahamas Ch. 227
 (function () {
   const STORE_KEY = "rxgram_suite_v1";
   const PER_PAGE = 24;
@@ -9,6 +9,7 @@
     lastDate: new Date().toISOString().slice(0, 10),
     completed: {}, // { [examKey]: { score, total, pct, date } }
     saved: [],     // [examKey]
+    progress: {}, // { [examKey]: { idx, answers, secs } } unfinished attempts
     srs: {}        // { [cardId]: { reps, interval, ease, due } }
   };
 
@@ -54,80 +55,8 @@
     return String(s || "").toLowerCase().replace(/[^a-z0-9./+\-\s]/g, "").replace(/\s+/g, " ").trim();
   }
 
-  // Deterministic seeded PRNG so every exam # is unique & reproducible
-  function seededRng(seed) {
-    let a = seed >>> 0;
-    return () => {
-      a |= 0; a = (a + 0x6D2B79F5) | 0;
-      let t = Math.imul(a ^ (a >>> 15), 1 | a);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
-  function hashStr(str) {
-    let h = 2166136261;
-    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
-    return h >>> 0;
-  }
-  function pickDeterministic(pool, count, seedKey) {
-    const rng = seededRng(hashStr(seedKey));
-    const arr = pool.slice();
-    for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(rng() * (i + 1));
-      [arr[i], arr[j]] = [arr[j], arr[i]];
-    }
-    return arr.slice(0, Math.min(count, arr.length));
-  }
-
-  // =========================================================================
-  // BUILD ALL 1,100 EXAM METADATA OBJECTS
-  // =========================================================================
-  const NAPLEX_EXAMS = Array.from({ length: 200 }, (_, i) => {
-    const n = i + 1;
-    const dom = window.NAPLEX_DOMAINS[i % window.NAPLEX_DOMAINS.length];
-    return {
-      key: `NAPLEX-${n}`,
-      track: "naplex",
-      num: n,
-      domain: dom,
-      title: `NAPLEX Exam #${n}`,
-      sub: `${dom} Focus • 10 Qs`,
-      tag: `NAPLEX • ${dom}`,
-      grad: "g-naplex"
-    };
-  });
-
-  const MPJE_EXAMS_BY_STATE = {};
-  window.MPJE_STATES.forEach(st => {
-    MPJE_EXAMS_BY_STATE[st.code] = Array.from({ length: 100 }, (_, i) => {
-      const n = i + 1;
-      return {
-        key: `MPJE-${st.code}-${n}`,
-        track: "mpje",
-        state: st.code,
-        num: n,
-        title: `${st.code} MPJE #${n}`,
-        sub: `${st.style} • 10 Qs`,
-        tag: `${st.code} MPJE • Exam #${n}`,
-        grad: st.grad
-      };
-    });
-  });
-
-  const BAHAMAS_EXAMS = Array.from({ length: 100 }, (_, i) => {
-    const n = i + 1;
-    const part = window.BAHAMAS_PARTS[i % window.BAHAMAS_PARTS.length];
-    return {
-      key: `BS-${n}`,
-      track: "bahamas",
-      num: n,
-      domain: part,
-      title: `Bahamas Exam #${n}`,
-      sub: `Ch. 227: ${part} • 10 Qs`,
-      tag: `Bahamas Ch. 227 • ${part}`,
-      grad: "g-bs"
-    };
-  });
+  const CATALOG = window.RxEngine.catalog();
+  const NAPLEX_EXAMS = CATALOG.naplex, MPJE_EXAMS_BY_STATE = CATALOG.mpje, BAHAMAS_EXAMS = CATALOG.bahamas;
 
   function findExamByKey(key) {
     if (key.startsWith("NAPLEX-")) return NAPLEX_EXAMS.find(e => e.key === key);
@@ -137,30 +66,6 @@
       return (MPJE_EXAMS_BY_STATE[st] || []).find(e => e.key === key);
     }
     return null;
-  }
-
-  function assembleQuestions(exam) {
-    if (exam.track === "naplex") {
-      const domPool = window.NAPLEX_BANK.filter(q => q.d === exam.domain);
-      const otherPool = window.NAPLEX_BANK.filter(q => q.d !== exam.domain);
-      const primary = pickDeterministic(domPool, 4, exam.key + "_p");
-      const rest = pickDeterministic(otherPool, 10 - primary.length, exam.key + "_o");
-      return [...primary, ...rest];
-    }
-    if (exam.track === "bahamas") {
-      const partPool = window.BAHAMAS_BANK.filter(q => q.p === exam.domain);
-      const otherPool = window.BAHAMAS_BANK.filter(q => q.p !== exam.domain);
-      const primary = pickDeterministic(partPool, 4, exam.key + "_p");
-      const rest = pickDeterministic(otherPool, 10 - primary.length, exam.key + "_o");
-      return [...primary, ...rest];
-    }
-    if (exam.track === "mpje") {
-      const stPool = window.STATE_MPJE_SPECIFIC[exam.state] || [];
-      const fed = pickDeterministic(window.FEDERAL_MPJE_BANK, 10 - Math.min(3, stPool.length), exam.key + "_f");
-      const sp = pickDeterministic(stPool, Math.min(3, stPool.length), exam.key + "_s");
-      return [...sp, ...fed];
-    }
-    return [];
   }
 
   // Theme
@@ -270,7 +175,7 @@
           <p>${esc(e.sub)}</p>
         </div>
         <div class="tile-foot">
-          <span>${rec ? "Retake" : "Start Exam"}</span>
+          <span>${state.progress[e.key] ? `Resume (${Object.keys(state.progress[e.key].answers).length}/${e.length})` : rec ? "Retake" : "Start Exam"}</span>
           <span>→</span>
         </div>
       </button>
@@ -367,13 +272,22 @@
     if (!meta) return;
     curExam = {
       key: meta.key, title: meta.title, tag: meta.tag, grad: meta.grad,
-      questions: assembleQuestions(meta), idx: 0, answers: {}, paused: false, secs: 0, finished: false
+      questions: window.RxEngine.build(meta), idx: 0, answers: {}, paused: false, secs: 0, finished: false,
+      ...(state.progress[meta.key] || {})
     };
     document.getElementById("examModal").classList.add("open");
     startTimer();
     renderExam();
+    keepClock();
   };
+  function keepProgress() {
+    if (!curExam || curExam.finished || !Object.keys(curExam.answers).length) return;
+    state.progress[curExam.key] = { idx: curExam.idx, answers: curExam.answers, checked: curExam.checked, secs: curExam.secs };
+    saveState();
+  }
+  window.addEventListener("pagehide", keepProgress);
   window.closeExam = function () {
+    keepProgress();
     stopTimer();
     curExam = null;
     document.getElementById("examModal").classList.remove("open");
@@ -388,12 +302,17 @@
     timerHandle = setInterval(() => {
       if (curExam && !curExam.paused && !curExam.finished) {
         curExam.secs++;
-        const m = String(Math.floor(curExam.secs / 60)).padStart(2, "0");
-        const s = String(curExam.secs % 60).padStart(2, "0");
-        const el = document.getElementById("examTimer");
-        if (el) el.textContent = `${m}:${s}`;
+        keepClock();
       }
     }, 1000);
+  }
+  function keepClock() {
+    const el = document.getElementById("examTimer");
+    if (el && curExam) el.textContent = clock(curExam.secs);
+  }
+  function clock(secs) {
+    const h = Math.floor(secs / 3600), m = String(Math.floor(secs / 60) % 60).padStart(2, "0");
+    return `${h ? h + ":" : ""}${m}:${String(secs % 60).padStart(2, "0")}`;
   }
   function stopTimer() { if (timerHandle) { clearInterval(timerHandle); timerHandle = null; } }
   window.togglePause = function () {
@@ -427,7 +346,7 @@
 
     if (curExam.finished) {
       const total = curExam.questions.length;
-      const correct = curExam.questions.filter((q, idx) => curExam.answers[idx] === q.a).length;
+      const correct = curExam.questions.filter((q, idx) => window.RxEngine.isCorrect(q, curExam.answers[idx])).length;
       const pct = Math.round((correct / total) * 100);
       body.innerHTML = `
         <div class="pause-overlay">
@@ -445,13 +364,14 @@
 
     const q = curExam.questions[curExam.idx];
     const chosen = curExam.answers[curExam.idx];
-    const hasAns = chosen !== undefined;
-    const letters = ["A", "B", "C", "D"];
+    const hasAns = chosen !== undefined && !(q.type === "multi" && !curExam.checked?.[curExam.idx]);
+    const letters = ["A", "B", "C", "D", "E"];
 
     const pills = curExam.questions.map((qq, i) => {
       const a = curExam.answers[i];
       const cls = i === curExam.idx ? "cur" : "";
-      const st = a === undefined ? "" : (a === qq.a ? "ok" : "bad");
+      const pending = qq.type === "multi" && !curExam.checked?.[i];
+      const st = a === undefined || pending ? "" : (window.RxEngine.isCorrect(qq, a) ? "ok" : "bad");
       return `<button class="q-pill ${cls} ${st}" onclick="jumpQ(${i})">${i + 1}</button>`;
     }).join("");
 
@@ -461,18 +381,24 @@
         <span class="small muted">Question <strong>${curExam.idx + 1}</strong> of ${curExam.questions.length}</span>
         <span class="cite-tag">${esc(q.cite)}</span>
       </div>
-      <p class="mb-3" style="font-size:1.02rem;font-weight:700;">${esc(q.q)}</p>
+      <p class="mb-3" style="font-size:1.02rem;font-weight:700;white-space:pre-line;">${esc(q.q)}</p>
       <div>
-        ${q.opts.map((o, idx) => {
+        ${q.type === "num" ? `
+          <form class="num-row" onsubmit="submitNum(event)">
+            <input id="numAns" class="search-input" inputmode="decimal" autocomplete="off" aria-label="Numeric answer" value="${esc(chosen ?? "")}" ${hasAns ? "disabled" : ""}>
+            <span class="muted">${esc(q.unit)}</span>
+            ${hasAns ? "" : `<button class="btn btn-primary" type="submit">Check</button>`}
+          </form>` : q.opts.map((o, idx) => {
           let cls = "";
           if (hasAns) {
-            if (idx === q.a) cls = "correct";
-            else if (idx === chosen && chosen !== q.a) cls = "wrong";
-          }
+            if ([].concat(q.a).includes(idx)) cls = "correct";
+            else if ([].concat(chosen).includes(idx)) cls = "wrong";
+          } else if (q.type === "multi" && [].concat(chosen).includes(idx)) cls = "picked";
           return `<button class="opt-btn ${cls}" ${hasAns ? "disabled" : ""} onclick="pickOpt(${idx})"><span class="opt-letter">${letters[idx]}</span><span>${esc(o)}</span></button>`;
         }).join("")}
+        ${q.type === "multi" && !hasAns ? `<p class="small muted">Select all that apply.</p><button class="btn btn-primary" onclick="checkMulti()">Check answers</button>` : ""}
       </div>
-      ${hasAns ? `<div class="rationale-box"><strong>${chosen === q.a ? "✅ Correct!" : "❌ Incorrect."}</strong> ${esc(q.r)}</div>` : ""}
+      ${hasAns ? `<div class="rationale-box"><strong>${window.RxEngine.isCorrect(q, chosen) ? "✅ Correct!" : `❌ Incorrect.${q.type === "num" ? ` Answer: ${q.ans} ${esc(q.unit)}.` : ""}`}</strong> ${esc(q.r)}</div>` : ""}
     `;
 
     const answeredAll = Object.keys(curExam.answers).length === curExam.questions.length;
@@ -489,15 +415,36 @@
   window.jumpQ = i => { if (!curExam) return; curExam.idx = i; renderExam(); };
   window.pickOpt = idx => {
     if (!curExam) return;
-    curExam.answers[curExam.idx] = idx;
+    const i = curExam.idx;
+    if (curExam.questions[i].type === "multi") {
+      const set = new Set(curExam.answers[i] || []);
+      set.has(idx) ? set.delete(idx) : set.add(idx);
+      if (set.size) curExam.answers[i] = [...set]; else delete curExam.answers[i];
+    } else curExam.answers[i] = idx;
+    keepProgress();
+    renderExam();
+  };
+  window.checkMulti = () => {
+    if (!curExam || !curExam.answers[curExam.idx]) return;
+    (curExam.checked = curExam.checked || {})[curExam.idx] = true;
+    keepProgress();
+    renderExam();
+  };
+  window.submitNum = e => {
+    e.preventDefault();
+    const v = document.getElementById("numAns").value.trim();
+    if (!curExam || v === "" || Number.isNaN(Number(v.replace(/,/g, "")))) return;
+    curExam.answers[curExam.idx] = v;
+    keepProgress();
     renderExam();
   };
   window.finishExam = () => {
     if (!curExam) return;
     const total = curExam.questions.length;
-    const correct = curExam.questions.filter((q, i) => curExam.answers[i] === q.a).length;
+    const correct = curExam.questions.filter((q, i) => window.RxEngine.isCorrect(q, curExam.answers[i])).length;
     const pct = Math.round((correct / total) * 100);
     state.completed[curExam.key] = { score: correct, total, pct, date: new Date().toISOString().slice(0, 10) };
+    delete state.progress[curExam.key];
     saveState();
     curExam.finished = true;
     renderExam();

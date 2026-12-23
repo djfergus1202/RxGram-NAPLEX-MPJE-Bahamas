@@ -1,0 +1,9 @@
+{
+  "name": "rx-coach",
+  "version": "2.0.0",
+  "private": true,
+  "description": "NAPLEX, MPJE and Bahamas pharmacy law exam coach",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "test": "node --test tests/*.test.js" },
+  "engines": { "node": ">=18" }
+}

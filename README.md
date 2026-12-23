@@ -1,23 +1,32 @@
-# RxGram — Instagram-Style NAPLEX, Multi-State MPJE & Bahamas Pharmacy Exam Suite
+# Rx Coach
 
-An Instagram-inspired, zero-build, offline-friendly study web app featuring **1,100 licensure exams**:
+NAPLEX, MPJE and Bahamas pharmacy law exam practice.
 
-- **200 NAPLEX Exams** — Balanced across 6 clinical/calculation domains (`Cardiovascular`, `Infectious Disease`, `Endocrine & Renal`, `Neuro & Psych`, `Rheum, Heme & Onc`, `Calculations & Tox`)
-- **800 Multi-State MPJE Exams (100 per listed state)** — Covering the 8 listed jurisdictions from `PharmacyNAPLEXandLaw`:
-  - `DC` (District of Columbia)
-  - `UMPJE` (Universal MPJE)
-  - `CPJE` (California)
-  - `MA` (Massachusetts)
-  - `GA` (Georgia)
-  - `NM` (New Mexico)
-  - `FL` (Florida)
-  - `IL` (Illinois)
-- **100 Bahamas Pharmacy Act Exams** — Built directly from the **Statute Law of The Bahamas — Pharmacy Act, Chapter 227 (LRO 1/2017)** (Parts I–XIII, First Schedule Council Rules, and Second Schedule Poisons)
-- **Voice Coach + SM-2 Spaced Repetition** — Call & Respond flashcards with Web Speech API recording, TTS read-aloud, and keyword analysis
-- **Manual Calculation Memory Tricks** — Interactive Alligation X-Method, Specific Gravity (`g = mL × SG`), and `C₁V₁ = C₂V₂` dilution solvers plus shortcut cards
+| Track | Exams | Questions per exam |
+|---|---|---|
+| NAPLEX | 200 | 220 |
+| MPJE (DC, UMPJE, CPJE, MA, GA, NM, FL, IL) | 100 each | 100 |
+| Bahamas Pharmacy Act, Ch. 227 | 100 | 10 |
+
+Exams are assembled from shared banks and seeded generators, so questions recur across exams.
+Each MPJE exam takes up to 50 state items and fills the rest from federal law; some jurisdictions have far fewer than 50.
+Florida fill-ins are built from F.A.C. 64B16-25 to -32. Other imported items come from the PharmacyNAPLEXandLaw suite.
+
+## Layout
+- `server.js`, `server/` — web service and API
+- `public/data/` — question banks; `public/js/` — calculation generators, exam engine, UI
+- `tests/` — builds every exam and checks counts, duplicates and answer keys
+
+## Run
+    npm start      # http://localhost:3000
+    npm test
+
+API: `GET /healthz`, `/api/tracks`, `/api/exams/{naplex|mpje|bahamas}` (`?state=FL`), `/api/exams/{key}`.
+
+## Deploy
+`index.html` still works as a static site. To get the API, create a Render **web service** from `render.yaml`
+(Render cannot convert an existing static site into a web service).
 
 ## Disclaimer
-Independent educational study prototype — not affiliated with NABP®, any State Board of Pharmacy, PSI Services LLC, or The Bahamas Pharmacy Council. Always verify current statutes and clinical guidelines.
-
-## Run Locally
-Open `index.html` directly in any browser (zero build step or server required), or enable GitHub Pages on `main` → `/ (root)`.
+Independent study prototype, not affiliated with NABP, any board of pharmacy, PSI or The Bahamas Pharmacy Council.
+Questions have not been reviewed by a licensed pharmacist. Verify against current law and guidelines.
