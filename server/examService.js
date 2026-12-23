@@ -1,5 +1,5 @@
 "use strict";
-["data-bahamas", "data-naplex-bank", "data-mpje-states", "data-extras", "data-drugs", "data-federal-law", "data-naplex-suite", "data-law-suite"].forEach(name => {
+["data-bahamas", "data-naplex-bank", "data-mpje-states", "data-extras", "data-drugs", "data-drug-cases", "data-federal-law", "data-naplex-suite", "data-law-suite"].forEach(name => {
   globalThis.window = globalThis;
   require(`../public/data/${name}.js`);
 });

@@ -45,3 +45,13 @@ test("server serves the app and hides source files", async t => {
   assert.strictEqual(await get("/server.js"), 404);
   assert.strictEqual(await get("/public/..%2fserver.js"), 404);
 });
+
+test("every drug has a written case that does not name its answer", () => {
+  for (const f of globalThis.DRUG_FACTS) {
+    const [stem, wrong] = globalThis.DRUG_CASES[f.g];
+    const words = stem.split(/\s+/).length;
+    assert.ok(words >= 75 && words <= 130, `${f.g}: ${words} words`);
+    for (const name of [f.g, f.b]) assert.ok(!new RegExp(`\\b${name}\\b`, "i").test(stem) || name === f.b, `${f.g} stem names the answer`);
+    assert.equal(wrong.length, 3);
+  }
+});

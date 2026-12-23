@@ -26,16 +26,9 @@
     return { ...q, opts: order.map(i => q.opts[i]), a: order.indexOf(q.a) };
   }
 
-  function drugItem(f, all, rng) {
-    const kind = Math.floor(rng() * 3);
-    const field = ["g", "c", "g"][kind];
-    const pool = [...new Set(all.filter(x => x[field] !== f[field]).map(x => x[field]))];
-    const same = [...new Set(all.filter(x => x.d === f.d && x[field] !== f[field]).map(x => x[field]))];
-    const wrong = sample(same.length >= 3 ? same : pool, 3, rng);
-    const q = kind === 0 ? `What is the generic name of ${f.b}?`
-      : kind === 1 ? `${f.g} (${f.b}) belongs to which drug class?`
-      : `Which medication matches this safety or counseling point: ${f.p}?`;
-    return { d: f.d, cite: "Drug facts", q, opts: [f[field], ...wrong], a: 0, r: `${f.g} (${f.b}): ${f.c}. Key point: ${f.p}.` };
+  function drugItem(f) {
+    const [q, wrong] = w.DRUG_CASES[f.g];
+    return { d: f.d, cite: "Drug case", q, opts: [f.g, ...wrong], a: 0, r: `${f.g} (${f.b}): ${f.c}. Key point: ${f.p}.` };
   }
 
   function buildNaplex(exam) {
@@ -44,7 +37,7 @@
     const clinicalTarget = NAPLEX_LENGTH - calcTarget;
     const rank = list => shuffle(list, rng).sort((x, y) => (y.d === exam.domain) - (x.d === exam.domain));
     const bank = rank([...w.NAPLEX_BANK, ...w.NAPLEX_SUITE]).slice(0, 108);
-    const drugs = rank(w.DRUG_FACTS).slice(0, clinicalTarget - bank.length).map(f => drugItem(f, w.DRUG_FACTS, rng));
+    const drugs = rank(w.DRUG_FACTS).slice(0, clinicalTarget - bank.length).map(drugItem);
     const calcs = [], seen = new Set();
     const order = shuffle([...Array(w.RxCalc.count).keys()], rng);
     for (let i = 0; calcs.length < calcTarget && i < calcTarget * 20; i++) {
