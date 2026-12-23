@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RxGram — NAPLEX (200) • MPJE (8×100) • Bahamas Pharmacy (100)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="switchView('home')">
+        <span class="brand-badge">Rx</span>
+        <span>rxgram.exams</span>
+      </div>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input id="globalSearch" class="search-input" type="text" placeholder="Search exams, states, drugs, Ch. 227…" oninput="onGlobalSearch(this.value)" />
+      </div>
+      <div class="topbar-actions">
+        <span class="pill-stat" title="Study streak">🔥 <span id="streakStat">1</span></span>
+        <span class="pill-stat" title="Completed exams">✅ <span id="doneStat">0</span>/1100</span>
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Toggle dark mode">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Profile Header -->
+    <section class="profile-bar">
+      <div class="avatar-ring"><div class="avatar-inner">💊</div></div>
+      <div class="profile-info">
+        <h1>RxGram Licensure Suite <span class="verified-dot" title="1,100 Exams Built">✓</span></h1>
+        <p class="profile-bio">Instagram-style exam platform: <strong>200 NAPLEX</strong> • <strong>100 MPJEs per listed state</strong> (DC, UMPJE, CPJE, MA, GA, NM, FL, IL) • <strong>100 Bahamas Ch. 227</strong></p>
+        <div class="profile-stats">
+          <span><strong>1,100</strong> Exams</span>
+          <span><strong id="statNaplexDone">0</strong>/200 NAPLEX</span>
+          <span><strong id="statMpjeDone">0</strong>/800 MPJE</span>
+          <span><strong id="statBsDone">0</strong>/100 Bahamas</span>
+          <span><strong id="statSaved">0</strong> Saved</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Instagram Stories Row -->
+    <div id="storiesRow" class="stories-row" aria-label="Exam Track Stories"></div>
+
+    <!-- Segmented IG Tabs -->
+    <nav class="ig-tabs" role="tablist">
+      <button class="ig-tab active" data-view="home" onclick="switchView('home')">▦ Feed</button>
+      <button class="ig-tab" data-view="naplex" onclick="switchView('naplex')">💊 NAPLEX (200)</button>
+      <button class="ig-tab" data-view="mpje" onclick="switchView('mpje')">⚖️ MPJE (8×100)</button>
+      <button class="ig-tab" data-view="bahamas" onclick="switchView('bahamas')">🇧🇸 Bahamas (100)</button>
+      <button class="ig-tab" data-view="saved" onclick="switchView('saved')">🔖 Saved</button>
+      <button class="ig-tab" data-view="voice" onclick="switchView('voice')">🎙️ Voice + SM-2</button>
+      <button class="ig-tab" data-view="calc" onclick="switchView('calc')">🧮 Calcs</button>
+    </nav>
+
+    <!-- VIEW: HOME / FEED -->
+    <section id="view-home" class="view active">
+      <div class="flex-between mb-3">
+        <h2 class="panel-title">All Licensure Tracks</h2>
+        <span class="small muted">Tap any tile to browse exams</span>
+      </div>
+      <div id="homeGrid" class="ig-grid"></div>
+      <p class="disclaimer">Independent educational study prototype — not affiliated with NABP®, any State Board of Pharmacy, PSI Services LLC, or The Bahamas Pharmacy Council. Bahamas law items cite the <em>Pharmacy Act, Chapter 227 (LRO 1/2017)</em>. Always verify current statutes and guidelines.</p>
+    </section>
+
+    <!-- VIEW: 200 NAPLEX EXAMS -->
+    <section id="view-naplex" class="view">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">💊 200 NAPLEX Exams</h2>
+            <p class="panel-sub">Clinical &amp; calculations exams across all 6 NABP blueprint domains (10 questions per sprint exam, pause/resume anytime).</p>
+          </div>
+          <span class="pill-stat">Completed: <strong id="naplexDoneBadge">0/200</strong></span>
+        </div>
+        <div class="progress-track mb-3"><div id="naplexProg" class="progress-fill" style="width:0%"></div></div>
+        <div id="naplexChips" class="chips"></div>
+      </div>
+      <div id="naplexGrid" class="ig-grid"></div>
+      <div id="naplexPager" class="pager"></div>
+    </section>
+
+    <!-- VIEW: 100 MPJEs PER LISTED STATE (8 STATES = 800 EXAMS) -->
+    <section id="view-mpje" class="view">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">⚖️ Multi-State MPJE Library (100 Exams × 8 Listed States = 800)</h2>
+            <p class="panel-sub">Choose a listed jurisdiction from <em>PharmacyNAPLEXandLaw</em>: DC, UMPJE, CPJE, MA, GA, NM, FL, or IL.</p>
+          </div>
+          <span class="pill-stat">State Done: <strong id="mpjeStateDoneBadge">0/100</strong></span>
+        </div>
+        <div id="mpjeStateChips" class="chips"></div>
+        <div class="progress-track mb-2"><div id="mpjeProg" class="progress-fill" style="width:0%"></div></div>
+        <div id="mpjeStateMeta" class="small muted"></div>
+      </div>
+      <div id="mpjeGrid" class="ig-grid"></div>
+      <div id="mpjePager" class="pager"></div>
+    </section>
+
+    <!-- VIEW: 100 BAHAMAS PHARMACY EXAMS (CH. 227) -->
+    <section id="view-bahamas" class="view">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">🇧🇸 100 Bahamas Pharmacy Act Exams (Ch. 227)</h2>
+            <p class="panel-sub">Built from the uploaded <em>Statute Law of The Bahamas — Pharmacy Act, Chapter 227 (LRO 1/2017)</em>, Parts I–XIII &amp; First/Second Schedules.</p>
+          </div>
+          <span class="pill-stat">Completed: <strong id="bsDoneBadge">0/100</strong></span>
+        </div>
+        <div class="progress-track mb-3"><div id="bsProg" class="progress-fill" style="width:0%"></div></div>
+        <div id="bsChips" class="chips"></div>
+      </div>
+      <div id="bsGrid" class="ig-grid"></div>
+      <div id="bsPager" class="pager"></div>
+    </section>
+
+    <!-- VIEW: SAVED / BOOKMARKED EXAMS -->
+    <section id="view-saved" class="view">
+      <div class="panel">
+        <h2 class="panel-title">🔖 Saved Exams</h2>
+        <p class="panel-sub">Bookmark any NAPLEX, MPJE, or Bahamas exam tile to revisit it here.</p>
+      </div>
+      <div id="savedGrid" class="ig-grid"></div>
+    </section>
+
+    <!-- VIEW: VOICE COACH + SM-2 SPACED REPETITION -->
+    <section id="view-voice" class="view">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">🎙️ Voice Coach + SM-2 Call &amp; Respond</h2>
+            <p class="panel-sub">Speak answers aloud for NAPLEX, Federal/State MPJE &amp; Bahamas Ch. 227. Live keyword analysis + spaced repetition.</p>
+          </div>
+          <button class="btn btn-soft" onclick="resetSRS()">Reset SM-2</button>
+        </div>
+        <div class="progress-track mb-2"><div id="crProg" class="progress-fill" style="width:0%"></div></div>
+        <div class="flex-between small muted">
+          <span>Mastered: <strong id="crMastered">0</strong></span>
+          <span>Due: <strong id="crDue">0</strong></span>
+        </div>
+      </div>
+      <div id="crStage"></div>
+    </section>
+
+    <!-- VIEW: MANUAL CALCULATION MEMORY TRICKS -->
+    <section id="view-calc" class="view">
+      <div class="panel">
+        <h2 class="panel-title">🧮 Manual Pharmacy Calculation Memory Tricks</h2>
+        <p class="panel-sub">Alligation X-Method, Specific Gravity, %, Ratio Strength, C₁V₁ = C₂V₂, IV Drips, mEq/mOsm &amp; Corrected Labs — plus live solvers.</p>
+        <div id="calcSolvers" class="mt-3"></div>
+      </div>
+      <div id="calcGrid" class="calc-grid"></div>
+    </section>
+  </main>
+
+  <!-- Exam Player Modal -->
+  <div id="examModal" class="modal-backdrop" onclick="if(event.target===this) closeExam()">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div id="examHead" class="modal-head g-naplex">
+        <div>
+          <div id="examTag" class="small" style="opacity:0.92;font-weight:700;"></div>
+          <h2 id="examTitle" style="font-size:1.15rem;font-weight:800;"></h2>
+        </div>
+        <div class="flex-gap">
+          <span id="examTimer" class="pill-stat" style="background:rgba(0,0,0,0.28);color:#fff;">00:00</span>
+          <button class="btn" id="pauseBtn" style="background:rgba(255,255,255,0.2);color:#fff;" onclick="togglePause()">⏸ Pause</button>
+          <button class="btn" id="bookmarkBtn" style="background:rgba(255,255,255,0.2);color:#fff;" onclick="toggleBookmarkCurrent()">🔖</button>
+          <button class="icon-btn" style="color:#fff;background:rgba(0,0,0,0.25);" onclick="closeExam()">✕</button>
+        </div>
+      </div>
+      <div id="examBody" class="modal-body"></div>
+      <div id="examFoot" class="modal-foot"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="bnav-btn active" data-view="home" onclick="switchView('home')"><span class="ico">▦</span><span>Feed</span></button>
+    <button class="bnav-btn" data-view="naplex" onclick="switchView('naplex')"><span class="ico">💊</span><span>NAPLEX</span></button>
+    <button class="bnav-btn" data-view="mpje" onclick="switchView('mpje')"><span class="ico">⚖️</span><span>MPJE</span></button>
+    <button class="bnav-btn" data-view="bahamas" onclick="switchView('bahamas')"><span class="ico">🇧🇸</span><span>Bahamas</span></button>
+    <button class="bnav-btn" data-view="voice" onclick="switchView('voice')"><span class="ico">🎙️</span><span>Voice</span></button>
+    <button class="bnav-btn" data-view="calc" onclick="switchView('calc')"><span class="ico">🧮</span><span>Calcs</span></button>
+  </nav>
+
+  <script src="data-bahamas.js"></script>
+  <script src="data-naplex-bank.js"></script>
+  <script src="data-mpje-states.js"></script>
+  <script src="data-extras.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
