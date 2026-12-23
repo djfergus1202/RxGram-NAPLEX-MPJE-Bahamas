@@ -1,0 +1,47 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert");
+const service = require("../server/examService");
+const route = require("../server/routes");
+const server = require("../server");
+
+function check(exam, length) {
+  assert.strictEqual(exam.questions.length, length, exam.key);
+  assert.strictEqual(new Set(exam.questions.map(q => q.q)).size, length, `duplicate stems in ${exam.key}`);
+  for (const q of exam.questions) {
+    if (q.type === "num") {
+      assert.ok(Number.isFinite(q.ans), q.q);
+      assert.ok(globalThis.RxEngine.isCorrect(q, String(q.ans)), q.q);
+    } else {
+      const answers = [].concat(q.a);
+      assert.ok(answers.length && answers.every(i => i >= 0 && i < q.opts.length), q.q);
+      assert.ok(globalThis.RxEngine.isCorrect(q, q.a), q.q);
+      assert.strictEqual(new Set(q.opts).size, q.opts.length, `repeated option: ${q.q}`);
+    }
+  }
+}
+
+test("every NAPLEX exam has 220 unique questions", () => {
+  for (const e of service.list("naplex")) check(service.exam(e.key), 220);
+});
+test("every MPJE exam has 100 unique questions", () => {
+  for (const e of service.list("mpje")) check(service.exam(e.key), 100);
+});
+test("every Bahamas exam has 10 questions", () => {
+  for (const e of service.list("bahamas")) check(service.exam(e.key), 10);
+});
+test("exams are reproducible", () => assert.deepStrictEqual(service.exam("NAPLEX-7"), service.exam("NAPLEX-7")));
+test("API routes", () => {
+  assert.strictEqual(route("/api/exams/mpje", new URLSearchParams("state=FL"))[1].count, 100);
+  assert.strictEqual(route("/api/exams/nope", new URLSearchParams())[0], 404);
+});
+test("server serves the app and hides source files", async t => {
+  await new Promise(r => server.listen(0, r));
+  t.after(() => server.close());
+  const get = p => fetch(`http://127.0.0.1:${server.address().port}${p}`).then(r => r.status);
+  assert.strictEqual(await get("/"), 200);
+  assert.strictEqual(await get("/public/js/app.js"), 200);
+  assert.strictEqual(await get("/healthz"), 200);
+  assert.strictEqual(await get("/server.js"), 404);
+  assert.strictEqual(await get("/public/..%2fserver.js"), 404);
+});

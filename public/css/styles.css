@@ -1,31 +1,31 @@
-/* RxGram — Instagram-Style NAPLEX, Multi-State MPJE & Bahamas Pharmacy Exam Suite */
+/* Rx Coach — purple theme */
 :root {
-  --bg: #fafafa;
+  --bg: #faf8ff;
   --surface: #ffffff;
-  --surface-2: #f3f4f6;
+  --surface-2: #f3effd;
   --text: #111827;
   --text-muted: #6b7280;
-  --border: #e5e7eb;
-  --accent: #0095f6;
-  --accent-hover: #1877f2;
+  --border: #e4dcf7;
+  --accent: #7c3aed;
+  --accent-hover: #6d28d9;
   --danger: #ed4956;
   --success: #16a34a;
   --warning: #d97706;
   --purple: #7c3aed;
-  --ig-grad: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
-  --bs-grad: linear-gradient(135deg, #00abc9 0%, #00778b 55%, #fae042 100%);
+  --ig-grad: linear-gradient(45deg, #4c1d95 0%, #7c3aed 55%, #a855f7 100%);
+  --bs-grad: linear-gradient(135deg, #5b21b6 0%, #9333ea 100%);
   --shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
   --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.2);
   --radius: 14px;
 }
 
 [data-theme="dark"] {
-  --bg: #000000;
-  --surface: #121212;
-  --surface-2: #1f1f1f;
+  --bg: #0f0a1c;
+  --surface: #181028;
+  --surface-2: #231838;
   --text: #f5f5f5;
   --text-muted: #a3a3a3;
-  --border: #262626;
+  --border: #32234f;
   --shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
   --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.78);
 }
@@ -168,18 +168,18 @@ button { cursor: pointer; border: none; background: none; }
 .tile-done-badge { background: #16a34a; color: #fff; padding: 2px 7px; border-radius: 999px; font-size: 0.66rem; }
 
 /* Track Gradients */
-.g-naplex { background: linear-gradient(135deg, #e11d48, #7c3aed); }
-.g-bs     { background: linear-gradient(135deg, #00778b, #00abc9 65%, #d9a400); }
-.g-dc     { background: linear-gradient(135deg, #dc2626, #1e3a8a); }
-.g-umpje  { background: linear-gradient(135deg, #4f46e5, #0ea5e9); }
-.g-cpje   { background: linear-gradient(135deg, #f59e0b, #be123c); }
-.g-ma     { background: linear-gradient(135deg, #1d4ed8, #0f766e); }
-.g-ga     { background: linear-gradient(135deg, #ea580c, #7f1d1d); }
-.g-nm     { background: linear-gradient(135deg, #d97706, #b91c1c); }
-.g-fl     { background: linear-gradient(135deg, #06b6d4, #2563eb); }
-.g-il     { background: linear-gradient(135deg, #334155, #1e40af); }
-.g-voice  { background: var(--ig-grad); }
-.g-calc   { background: linear-gradient(135deg, #0ea5e9, #065f46); }
+.g-naplex { background: linear-gradient(135deg, #4c1d95, #9333ea); }
+.g-bs     { background: linear-gradient(135deg, #5b21b6, #a21caf); }
+.g-dc     { background: linear-gradient(135deg, #3b0764, #7e22ce); }
+.g-umpje  { background: linear-gradient(135deg, #4338ca, #7c3aed); }
+.g-cpje   { background: linear-gradient(135deg, #6b21a8, #be185d); }
+.g-ma     { background: linear-gradient(135deg, #312e81, #6d28d9); }
+.g-ga     { background: linear-gradient(135deg, #581c87, #9d174d); }
+.g-nm     { background: linear-gradient(135deg, #701a75, #a21caf); }
+.g-fl     { background: linear-gradient(135deg, #6d28d9, #8b5cf6); }
+.g-il     { background: linear-gradient(135deg, #2e1065, #5b21b6); }
+.g-voice  { background: linear-gradient(135deg, #7e22ce, #c026d3); }
+.g-calc   { background: linear-gradient(135deg, #4c1d95, #4f46e5); }
 
 /* Panels & Buttons */
 .panel {
@@ -351,3 +351,8 @@ button { cursor: pointer; border: none; background: none; }
   .avatar-inner { font-size: 1.6rem; }
   .srs-row { grid-template-columns: repeat(2, 1fr); }
 }
+
+.q-pills { max-height: 118px; overflow-y: auto; }
+.opt-btn.picked { border-color: var(--accent); background: var(--surface-2); }
+.num-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.num-row .search-input { max-width: 200px; }

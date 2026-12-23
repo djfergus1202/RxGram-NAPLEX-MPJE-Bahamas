@@ -3,15 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RxGram — NAPLEX (200) • MPJE (8×100) • Bahamas Pharmacy (100)</title>
-  <link rel="stylesheet" href="styles.css" />
+  <title>Rx Coach — NAPLEX • MPJE • Bahamas Pharmacy Law</title>
+  <meta name="theme-color" content="#6d28d9" />
+  <link rel="stylesheet" href="public/css/styles.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand" onclick="switchView('home')">
         <span class="brand-badge">Rx</span>
-        <span>rxgram.exams</span>
+        <span>Rx Coach</span>
       </div>
       <div class="search-wrap">
         <span class="search-icon">🔍</span>
@@ -30,8 +31,8 @@
     <section class="profile-bar">
       <div class="avatar-ring"><div class="avatar-inner">💊</div></div>
       <div class="profile-info">
-        <h1>RxGram Licensure Suite <span class="verified-dot" title="1,100 Exams Built">✓</span></h1>
-        <p class="profile-bio">Instagram-style exam platform: <strong>200 NAPLEX</strong> • <strong>100 MPJEs per listed state</strong> (DC, UMPJE, CPJE, MA, GA, NM, FL, IL) • <strong>100 Bahamas Ch. 227</strong></p>
+        <h1>Rx Coach Licensure Suite <span class="verified-dot" title="1,100 Exams Built">✓</span></h1>
+        <p class="profile-bio">Exam coach: <strong>200 NAPLEX</strong> • <strong>100 MPJEs per listed state</strong> (DC, UMPJE, CPJE, MA, GA, NM, FL, IL) • <strong>100 Bahamas Ch. 227</strong></p>
         <div class="profile-stats">
           <span><strong>1,100</strong> Exams</span>
           <span><strong id="statNaplexDone">0</strong>/200 NAPLEX</span>
@@ -42,7 +43,7 @@
       </div>
     </section>
 
-    <!-- Instagram Stories Row -->
+    <!-- Stories Row -->
     <div id="storiesRow" class="stories-row" aria-label="Exam Track Stories"></div>
 
     <!-- Segmented IG Tabs -->
@@ -72,7 +73,7 @@
         <div class="panel-header">
           <div>
             <h2 class="panel-title">💊 200 NAPLEX Exams</h2>
-            <p class="panel-sub">Clinical &amp; calculations exams across all 6 NABP blueprint domains (10 questions per sprint exam, pause/resume anytime).</p>
+            <p class="panel-sub">Clinical &amp; calculations exams across all 6 NABP blueprint domains (220 questions per exam, pause/resume anytime).</p>
           </div>
           <span class="pill-stat">Completed: <strong id="naplexDoneBadge">0/200</strong></span>
         </div>
@@ -89,7 +90,7 @@
         <div class="panel-header">
           <div>
             <h2 class="panel-title">⚖️ Multi-State MPJE Library (100 Exams × 8 Listed States = 800)</h2>
-            <p class="panel-sub">Choose a listed jurisdiction from <em>PharmacyNAPLEXandLaw</em>: DC, UMPJE, CPJE, MA, GA, NM, FL, or IL.</p>
+            <p class="panel-sub">Choose a listed jurisdiction from <em>PharmacyNAPLEXandLaw</em>: DC, UMPJE, CPJE, MA, GA, NM, FL, or IL. 100 questions per exam: up to 50 state items, the rest federal law.</p>
           </div>
           <span class="pill-stat">State Done: <strong id="mpjeStateDoneBadge">0/100</strong></span>
         </div>
@@ -187,10 +188,16 @@
     <button class="bnav-btn" data-view="calc" onclick="switchView('calc')"><span class="ico">🧮</span><span>Calcs</span></button>
   </nav>
 
-  <script src="data-bahamas.js"></script>
-  <script src="data-naplex-bank.js"></script>
-  <script src="data-mpje-states.js"></script>
-  <script src="data-extras.js"></script>
-  <script src="app.js"></script>
+  <script src="public/data/data-bahamas.js"></script>
+  <script src="public/data/data-naplex-bank.js"></script>
+  <script src="public/data/data-mpje-states.js"></script>
+  <script src="public/data/data-extras.js"></script>
+  <script src="public/data/data-drugs.js"></script>
+  <script src="public/data/data-federal-law.js"></script>
+  <script src="public/data/data-naplex-suite.js"></script>
+  <script src="public/data/data-law-suite.js"></script>
+  <script src="public/js/calc.js"></script>
+  <script src="public/js/engine.js"></script>
+  <script src="public/js/app.js"></script>
 </body>
 </html>
