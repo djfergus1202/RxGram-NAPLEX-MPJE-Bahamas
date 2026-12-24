@@ -4,8 +4,8 @@ const crypto = require("crypto");
 
 const MAX_BODY = 5 * 1024 * 1024, MAX_ROOMS = 500, MAX_QUEUE = 40, MAX_QUEUED_BYTES = 40 * 1024 * 1024;
 const ROOM_TTL = 7 * 24 * 3600 * 1000;
-const KEPT = new Set(["text", "media"]); // worth holding while the other person is offline
-const RELAYED = new Set([...KEPT, "hello", "ring", "accept", "decline", "hangup", "offer", "answer", "ice", "rec-ask", "rec-ok", "rec-no", "rec-stop", "board"]);
+const KEPT = new Set(["text", "media", "push-key"]); // worth holding while the other person is offline
+const RELAYED = new Set([...KEPT, "hello", "ring", "accept", "decline", "hangup", "offer", "answer", "ice", "rec-ask", "rec-ok", "rec-no", "rec-stop", "board", "push-key"]);
 const rooms = new Map();
 let queuedBytes = 0;
 
@@ -63,6 +63,21 @@ function relay(me, peer, msg) {
   return [200, { delivered: false, queued: true }];
 }
 
+// Only real browser push services, so this cannot be used to make the server call other hosts.
+const PUSH_HOSTS = /^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)$/;
+async function ringDevice(me, body) {
+  let url;
+  try { url = new URL(body.endpoint); } catch { return [400, { error: "bad endpoint" }]; }
+  if (url.protocol !== "https:" || url.port || !PUSH_HOSTS.test(url.hostname)) return [400, { error: "bad endpoint" }];
+  if (!/^vapid t=[\w.-]+, k=[\w-]+$/.test(body.authorization || "")) return [400, { error: "bad authorization" }];
+  if (Date.now() - (me.rang || 0) < 10000) return [429, { error: "wait before ringing again" }];
+  me.rang = Date.now();
+  try {
+    const r = await fetch(url, { method: "POST", headers: { Authorization: body.authorization, TTL: "60", Urgency: "high" }, redirect: "error", signal: AbortSignal.timeout(8000) });
+    return r.ok ? [200, { sent: true }] : [502, { error: "push refused", status: r.status }];
+  } catch { return [502, { error: "push failed" }]; }
+}
+
 function json(res, status, body) {
   res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store" });
   res.end(JSON.stringify(body));
@@ -77,19 +92,20 @@ module.exports = function chat(req, res, pathname) {
     if (TURN_URL) ice.push({ urls: TURN_URL, username: TURN_USER, credential: TURN_PASS });
     return json(res, 200, { iceServers: ice });
   }
-  if (pathname !== "/api/chat/stream" && pathname !== "/api/chat/send") return json(res, 404, { error: "not found" });
+  if (!["/api/chat/stream", "/api/chat/send", "/api/chat/push"].includes(pathname)) return json(res, 404, { error: "not found" });
   let size = 0, parts = [];
   req.on("data", c => {
     size += c.length;
     if (size <= MAX_BODY) parts.push(c); else parts = [];
   });
-  req.on("end", () => {
+  req.on("end", async () => {
     if (size > MAX_BODY) return json(res, 413, { error: "too large" });
     let body;
     try { body = JSON.parse(Buffer.concat(parts)); } catch { return json(res, 400, { error: "bad json" }); }
     const { me, peer, error } = member(body?.room, body?.token);
     if (error) return json(res, error, { error: error === 403 ? "this chat already has two people" : "cannot open chat" });
     if (pathname === "/api/chat/stream") return stream(res, me, peer);
+    if (pathname === "/api/chat/push") return json(res, ...(await ringDevice(me, body)));
     json(res, ...relay(me, peer, body.msg));
   });
 };

@@ -74,11 +74,15 @@
     if (!chat) return;
     if (m.type === "presence") {
       link.online = m.online;
-      if (m.online) send(room, { type: "hello", name: data.name });
-      else if (call?.room === room) endCall("The other person disconnected.", false);
+      if (m.online) {
+        send(room, { type: "hello", name: data.name });
+        if (data.push) send(room, { type: "push-key", push: data.push });
+        if (call?.room === room && call.caller && !call.pc) send(room, { type: "ring", mode: call.mode }); // they opened the app
+      } else if (call?.room === room && call.pc) endCall("The other person disconnected.", false);
       return render();
     }
     if (m.type === "hello") { if (m.name) chat.name = String(m.name).slice(0, 40); save(); return render(); }
+    if (m.type === "push-key") { if (window.RxPush.valid(m.push)) chat.push = m.push; save(); return; }
     if (m.type === "text") return add(room, { mine: false, text: String(m.text).slice(0, 4000) });
     if (m.type === "media") {
       const mime = String(m.mime);
@@ -108,6 +112,7 @@
     $("waList").innerHTML =
       row("tutor", "🤖", "NAPLEX Tutor Bot", last("tutor") || "Tap to start studying") +
       row("phone", "📞", "Phone a number", "Uses your phone's dialer") +
+      (data.push ? "" : `<button class="wa-alerts" data-act="alerts">🔔 Turn on call alerts</button>`) +
       data.chats.map(c => row(c.id, "👤", c.name || "Waiting for them to join", last(c.id) || "Private chat", c.unread)).join("");
     view.classList.toggle("in-chat", !!open);
 
@@ -180,6 +185,22 @@
     catch { prompt("Copy this invite link and send it to one person:", url); }
   }
 
+  // ---- call alerts ----
+  async function enableAlerts(quiet) {
+    const ios = /iP(hone|ad|od)/.test(navigator.userAgent);
+    if (!window.RxPush.supported()) return quiet ? null : alert(ios ? "On iPhone or iPad: tap Share, then Add to Home Screen. Open Rx Coach from that icon, join your chat there, and turn on call alerts." : "This browser cannot show call alerts.");
+    try { data.push = await window.RxPush.subscribe(data.push); }
+    catch { return quiet ? null : alert("Notifications are blocked. Allow them for this site in your browser settings."); }
+    save(); render();
+    for (const c of data.chats) if (links[c.id]?.online) send(c.id, { type: "push-key", push: data.push });
+    // Anyone offline gets it when they next connect
+    if (!quiet) alert("Call alerts are on. Open each chat once so the other person's app learns how to ring you.");
+  }
+  function joinByLink() {
+    const id = (prompt("Paste the invite link you were sent:") || "").match(/join=([a-f0-9]{32})/)?.[1];
+    if (id) newChat(id);
+  }
+
   // ---- voice and video messages ----
   let clip = null;
   const mimeFor = video => (video ? ["video/webm;codecs=vp8,opus", "video/webm", "video/mp4"] : ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"]).find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t));
@@ -229,13 +250,26 @@
     catch { alert("Allow camera and microphone access to make calls."); return null; }
   }
   async function startCall(mode) {
-    if (call || !links[open]?.online) return call ? null : alert("They need to have this chat open before you can call.");
-    const room = open;
+    if (call) return;
+    const room = open, chat = data.chats.find(c => c.id === room);
+    if (!links[room]?.online && !chat?.push) return alert("They need to have this chat open, or to have turned on call alerts, before you can call.");
     const local = await media(mode !== "voice");
     if (!local) return;
     call = { room, mode, local, caller: true, ice: [] };
     showCall(false); status("Ringing…"); $("localVideo").srcObject = local;
+    const current = call;
+    current.timeout = setTimeout(() => { if (call === current && !current.pc) endCall("No answer."); }, 60000);
     send(room, { type: "ring", mode });
+    if (chat.push) ringDevice(current, chat.push);
+  }
+  // Also send a phone notification, in case their app is closed or in the background
+  async function ringDevice(current, push) {
+    let ok = false;
+    try {
+      const authorization = await window.RxPush.authorization(push, location.origin);
+      ok = (await post("push", { room: current.room, token: data.token, endpoint: push.endpoint, authorization })).ok;
+    } catch {}
+    if (call === current && !current.pc && !links[current.room]?.online) status(ok ? "Alert sent. Waiting for them to open Rx Coach…" : "Could not send an alert. Waiting for them to open Rx Coach…");
   }
   async function peerConnection() {
     let config = {};
@@ -254,7 +288,7 @@
   }
   async function onSignal(room, m) {
     if (m.type === "ring") {
-      if (call) return send(room, { type: "decline" });
+      if (call) return call.room === room && !call.caller ? null : send(room, { type: "decline" }); // a repeat ring is not a second call
       call = { room, mode: ["voice", "video", "tutoring"].includes(m.mode) ? m.mode : "voice", caller: false, ice: [] };
       showCall(true); return status(`Incoming ${call.mode === "tutoring" ? "tutoring session" : call.mode + " call"}`);
     }
@@ -309,6 +343,8 @@
     if (!call) return;
     const c = call;
     if (tell) send(c.room, { type });
+    clearTimeout(c.timeout);
+    if (c.caller && !c.pc) send(c.room, { type: "text", text: "📞 Missed call" });
     stopRecording();
     call = null;
     c.local?.getTracks().forEach(t => t.stop());
@@ -416,6 +452,8 @@
       if (d.board === "next") return newQuestion();
       switch (d.act) {
         case "new": return newChat(uid());
+        case "alerts": return enableAlerts();
+        case "join": return joinByLink();
         case "back": open = null; return render();
         case "voice": case "video": return startCall(d.act);
         case "tutoring": return startCall("tutoring");
@@ -449,7 +487,8 @@
       newChat(m[1]);
     };
     window.addEventListener("hashchange", join);
-    data.chats.slice(0, 5).forEach(c => connect(c.id)); // receive messages for recent chats
+    data.chats.slice(0, 20).forEach(c => connect(c.id)); // receive messages and calls
+    if (data.push && window.Notification?.permission === "granted") enableAlerts(true); // refresh if the browser dropped it
     window.switchView("chats"); // the app opens on Chats, like a messenger
     join();
   }

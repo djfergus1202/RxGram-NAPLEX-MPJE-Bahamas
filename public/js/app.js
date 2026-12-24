@@ -109,7 +109,7 @@
     if (view === "bahamas") renderBahamas();
     if (view === "saved") renderSaved();
     if (view === "voice") renderCR();
-    if (view === "calc") renderCalc();
+    if (view === "calc") { renderCalc(); window.RxSci.page(document.getElementById("sciPage")); }
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -270,7 +270,6 @@
   // EXAM PLAYER MODAL (WITH PAUSE/RESUME TIMER)
   // =========================================================================
   // ---- NAPLEX exam tools: calculator + highlighter --------------------------
-  const CALC_KEYS = ["C", "(", ")", "⌫", "√", "^", "%", "÷", "7", "8", "9", "×", "4", "5", "6", "−", "1", "2", "3", "+", "0", ".", "="];
   let pendingSel = null; // last text selection made inside the question stem
   const el = id => document.getElementById(id);
 
@@ -282,34 +281,14 @@
   }
   function resetCalc() {
     el("calcBtn").setAttribute("aria-expanded", "false");
-    el("calcDisplay").value = "";
-    el("calcResult").textContent = "";
+    examCalc?.reset();
   }
+  let examCalc = null;
   window.toggleCalc = () => {
     const b = el("calcBtn");
     b.setAttribute("aria-expanded", String(b.getAttribute("aria-expanded") !== "true"));
-    if (!el("calcKeys").childElementCount) {
-      el("calcKeys").innerHTML = CALC_KEYS.map(k => `<button type="button" class="calc-key${k === "=" ? " eq" : ""}" data-key="${k}">${k}</button>`).join("");
-      el("calcKeys").addEventListener("click", e => { if (e.target.dataset.key) calcPress(e.target.dataset.key); });
-    }
+    examCalc ||= window.RxSci.mount(el("examCalc"), { onClose: window.toggleCalc });
     showTools();
-  };
-  function calcRun() {
-    const d = el("calcDisplay"), out = el("calcResult");
-    if (!d.value.trim()) return;
-    try { const v = window.RxTools.evaluate(d.value); out.textContent = "= " + v; d.value = String(v); }
-    catch { out.textContent = "Check the expression"; }
-  }
-  function calcPress(k) {
-    const d = el("calcDisplay");
-    if (k === "=") return calcRun();
-    if (k === "C") { d.value = ""; el("calcResult").textContent = ""; return; }
-    if (k === "⌫") { d.value = d.value.slice(0, -1); return; }
-    d.value += k === "√" ? "√(" : k;
-  }
-  window.calcKeydown = e => {
-    if (e.key === "Enter" || e.key === "=") { e.preventDefault(); calcRun(); }
-    else if (e.key === "Escape") window.toggleCalc();
   };
 
   document.addEventListener("selectionchange", () => {

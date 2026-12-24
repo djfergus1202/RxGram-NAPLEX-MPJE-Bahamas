@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Rx Coach — NAPLEX • MPJE • Bahamas Pharmacy Law</title>
   <meta name="theme-color" content="#6d28d9" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/public/icons/icon-192.png" />
   <link rel="stylesheet" href="public/css/styles.css" />
   <link rel="stylesheet" href="public/css/chat.css" />
   <link rel="stylesheet" href="public/css/upgrade.css" />
@@ -63,7 +65,7 @@
     <!-- VIEW: CHATS -->
     <section id="view-chats" class="view">
       <div class="wa-side">
-        <div class="wa-bar"><strong>Chats</strong><button type="button" class="wa-icon" data-act="new" title="New private chat">➕ New chat</button></div>
+        <div class="wa-bar"><strong>Chats</strong><button type="button" class="wa-icon" data-act="new" title="New private chat">➕ New chat</button><button type="button" class="wa-icon" data-act="join" title="Join with an invite link" aria-label="Join with an invite link">📥</button></div>
         <div id="waList" class="wa-list"></div>
       </div>
       <div class="wa-main">
@@ -182,6 +184,7 @@
       <div class="panel">
         <h2 class="panel-title">🧮 Manual Pharmacy Calculation Memory Tricks</h2>
         <p class="panel-sub">Alligation X-Method, Specific Gravity, %, Ratio Strength, C₁V₁ = C₂V₂, IV Drips, mEq/mOsm &amp; Corrected Labs — plus live solvers.</p>
+        <div id="sciPage" class="sci-page mt-3"></div>
         <div id="calcSolvers" class="mt-3"></div>
       </div>
       <div id="calcGrid" class="calc-grid"></div>
@@ -204,18 +207,14 @@
         </div>
       </div>
       <div id="examTools" class="exam-tools" hidden>
-        <button type="button" class="btn btn-soft" id="calcBtn" aria-expanded="false" aria-controls="examCalc" onclick="toggleCalc()">🧮 Calculator</button>
+        <button type="button" class="btn btn-soft" id="calcBtn" aria-expanded="false" aria-controls="examCalc" onclick="toggleCalc()">🧮 Sci / Graph calculator</button>
         <button type="button" class="btn btn-soft" id="hlBtn" onclick="highlightSelection()">🖍 Highlight</button>
         <button type="button" class="btn btn-soft" id="hlClearBtn" onclick="clearHighlights()">Clear highlights</button>
         <span id="hlHint" class="small muted" aria-live="polite"></span>
       </div>
       <div class="exam-main">
       <div id="examBody" class="modal-body"></div>
-      <div id="examCalc" class="exam-calc" role="group" aria-label="Calculator" hidden>
-        <input id="calcDisplay" class="calc-display" inputmode="none" autocomplete="off" aria-label="Calculator entry" onkeydown="calcKeydown(event)">
-        <output id="calcResult" class="calc-result" aria-live="polite"></output>
-        <div id="calcKeys" class="calc-keys"></div>
-      </div>
+      <div id="examCalc" class="exam-calc" role="group" aria-label="Scientific and graphing calculator" hidden></div>
       </div>
       <div id="examFoot" class="modal-foot"></div>
     </div>
@@ -259,8 +258,10 @@
   <script src="public/js/calc.js"></script>
   <script src="public/js/engine.js"></script>
   <script src="public/js/tools.js"></script>
+  <script src="public/js/sci-calc.js"></script>
   <script src="public/js/app.js"></script>
   <script src="public/js/tutor.js"></script>
+  <script src="public/js/push.js"></script>
   <script src="public/js/chat.js"></script>
 </body>
 </html>
