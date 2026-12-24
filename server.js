@@ -3,6 +3,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const route = require("./server/routes");
+const chat = require("./server/chat");
 
 const PUBLIC = path.join(__dirname, "public");
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8" };
@@ -12,6 +13,7 @@ function send(res, status, type, body) {
   res.end(body);
 }
 function handler(req, res) {
+  if (req.method === "POST" && req.url.startsWith("/api/chat/")) return chat(req, res, req.url.split("?")[0]);
   if (req.method !== "GET" && req.method !== "HEAD") return send(res, 405, "text/plain", "Method not allowed");
   let url, pathname;
   try { url = new URL(req.url, "http://localhost"); pathname = decodeURIComponent(url.pathname); }

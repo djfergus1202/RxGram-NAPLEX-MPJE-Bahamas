@@ -98,6 +98,8 @@
   // Views
   window.switchView = function (view, opts) {
     activeView = view;
+    document.body.classList.toggle("chat-mode", view === "chats");
+    if (view === "chats") window.RxChat?.render();
     if (opts && opts.mpjeState) { mpjeState = opts.mpjeState; mpjePage = 1; }
     document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + view));
     document.querySelectorAll(".ig-tab, .bnav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === view));
