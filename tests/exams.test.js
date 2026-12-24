@@ -55,3 +55,16 @@ test("every drug has a written case that does not name its answer", () => {
     assert.equal(wrong.length, 3);
   }
 });
+
+test("calculator and highlight helpers", () => {
+  require("../public/js/tools.js");
+  const { evaluate, addRange, markHTML } = globalThis.RxTools;
+  assert.strictEqual(evaluate("(140−60)×70÷(72×1.2)"), 64.8148148148);
+  assert.strictEqual(evaluate("2+3*4"), 14);
+  assert.strictEqual(evaluate("-2^2"), -4);
+  assert.strictEqual(evaluate("√(16)+50%"), 4.5);
+  assert.strictEqual(evaluate("0.1+0.2"), 0.3);
+  for (const bad of ["1/0", "2+", "alert(1)", "√-1", ""]) assert.throws(() => evaluate(bad), bad);
+  assert.deepStrictEqual(addRange([[0, 4], [10, 12]], 3, 11), [[0, 12]]);
+  assert.strictEqual(markHTML("a<b c", [[0, 3]], s => s.replace("<", "&lt;")), '<mark class="hl" data-hl="0" title="Tap to remove">a&lt;b</mark> c');
+});
