@@ -6,6 +6,7 @@
   <title>Rx Coach — NAPLEX • MPJE • Bahamas Pharmacy Law</title>
   <meta name="theme-color" content="#6d28d9" />
   <link rel="stylesheet" href="public/css/styles.css" />
+  <link rel="stylesheet" href="public/css/chat.css" />
 </head>
 <body>
   <header class="topbar">
@@ -48,6 +49,7 @@
 
     <!-- Segmented IG Tabs -->
     <nav class="ig-tabs" role="tablist">
+      <button class="ig-tab" data-view="chats" onclick="switchView('chats')">💬 Chats</button>
       <button class="ig-tab active" data-view="home" onclick="switchView('home')">▦ Feed</button>
       <button class="ig-tab" data-view="naplex" onclick="switchView('naplex')">💊 NAPLEX (200)</button>
       <button class="ig-tab" data-view="mpje" onclick="switchView('mpje')">⚖️ MPJE (8×100)</button>
@@ -56,6 +58,33 @@
       <button class="ig-tab" data-view="voice" onclick="switchView('voice')">🎙️ Voice + SM-2</button>
       <button class="ig-tab" data-view="calc" onclick="switchView('calc')">🧮 Calcs</button>
     </nav>
+
+    <!-- VIEW: CHATS -->
+    <section id="view-chats" class="view">
+      <div class="wa-side">
+        <div class="wa-bar"><strong>Chats</strong><button type="button" class="wa-icon" data-act="new" title="New private chat">➕ New chat</button></div>
+        <div id="waList" class="wa-list"></div>
+      </div>
+      <div class="wa-main">
+        <div id="waEmpty" class="wa-empty"><p>Pick a chat, or start a private one and send its invite link.</p></div>
+        <div id="waPane" hidden>
+          <div class="wa-bar"><button type="button" class="wa-icon wa-back" data-act="back" aria-label="Back to chats">←</button><div id="waHead"></div><div id="waActions"></div></div>
+          <div id="waMsgs" class="wa-msgs" aria-live="polite"></div>
+          <video id="waPreview" autoplay muted playsinline hidden></video>
+          <form id="waForm" class="wa-form">
+            <span id="waClipBtns"><button type="button" class="wa-icon" data-record="video" title="Video message (tap again to stop, 30 s max)">📹</button><button type="button" class="wa-icon" data-record="audio" title="Voice message (tap again to stop)">🎤</button></span>
+            <input id="waInput" autocomplete="off" placeholder="Message" aria-label="Message" maxlength="4000" />
+            <button class="btn btn-primary" type="submit">Send</button>
+          </form>
+          <div id="waDial" class="wa-dial" hidden>
+            <input id="dialNumber" type="tel" placeholder="Phone number" aria-label="Phone number" />
+            <div id="dialKeys" class="dial-keys"></div>
+            <div class="flex-gap" style="justify-content:center;"><button type="button" class="btn btn-primary" data-act="dial">📞 Call with my phone</button><button type="button" class="btn btn-soft" data-act="erase">⌫</button></div>
+            <p class="small muted" style="margin-top:12px;">This opens your device's dialer. Your phone plan's charges apply, and Rx Coach cannot record these calls.</p>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- VIEW: HOME / FEED -->
     <section id="view-home" class="view active">
@@ -191,8 +220,23 @@
     </div>
   </div>
 
+  <div id="callScreen" class="call-screen" role="dialog" aria-label="Call" hidden>
+    <div class="call-head"><strong id="callName"></strong><span id="callStatus" aria-live="polite"></span><span id="recBadge" hidden>● REC</span></div>
+    <div class="call-stage"><video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay playsinline muted></video></div>
+    <div id="callBoard" class="call-board" hidden><button type="button" class="btn btn-primary" data-board="next">Share a NAPLEX question</button></div>
+    <div id="callIncoming" class="call-actions" hidden><button type="button" class="btn go" data-act="accept">Accept</button><button type="button" class="btn end" data-act="decline">Decline</button></div>
+    <div id="callControls" class="call-actions">
+      <button type="button" class="btn" data-act="mute">🎙 Mute</button>
+      <button type="button" class="btn" data-act="camera">📷 Camera</button>
+      <button type="button" class="btn" data-act="screen">🖥 Share screen</button>
+      <button type="button" class="btn" id="recBtn" data-act="record">⏺ Record</button>
+      <button type="button" class="btn end" data-act="hangup">End</button>
+    </div>
+  </div>
+
   <!-- Bottom Navigation -->
   <nav class="bottom-nav">
+    <button class="bnav-btn" data-view="chats" onclick="switchView('chats')"><span class="ico">💬</span><span>Chats</span></button>
     <button class="bnav-btn active" data-view="home" onclick="switchView('home')"><span class="ico">▦</span><span>Feed</span></button>
     <button class="bnav-btn" data-view="naplex" onclick="switchView('naplex')"><span class="ico">💊</span><span>NAPLEX</span></button>
     <button class="bnav-btn" data-view="mpje" onclick="switchView('mpje')"><span class="ico">⚖️</span><span>MPJE</span></button>
@@ -214,5 +258,7 @@
   <script src="public/js/engine.js"></script>
   <script src="public/js/tools.js"></script>
   <script src="public/js/app.js"></script>
+  <script src="public/js/tutor.js"></script>
+  <script src="public/js/chat.js"></script>
 </body>
 </html>

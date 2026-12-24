@@ -30,3 +30,13 @@ API: `GET /healthz`, `/api/tracks`, `/api/exams/{naplex|mpje|bahamas}` (`?state=
 ## Disclaimer
 Independent study prototype, not affiliated with NABP, any board of pharmacy, PSI or The Bahamas Pharmacy Council.
 Questions have not been reviewed by a licensed pharmacist. Verify against current law and guidelines.
+
+## Chats, calls and the tutor bot
+
+Run as a web service (`npm start`; see `render.yaml`). On a static host only the tutor bot and dial pad work.
+
+- Private chats hold two people: whoever first opens the invite link. Messages are not stored on the server; ones sent while the other person is offline wait in memory and are lost if the server restarts.
+- Calls are direct browser-to-browser (WebRTC) with a public STUN server. Set `TURN_URL`, `TURN_USER` and `TURN_PASS` if calls fail on strict networks.
+- Recording needs the other person's permission and saves a file on the recorder's device.
+- The dial pad opens the device's own phone dialer.
+- The tutor bot is rule-based, using the question bank; it is not an AI model.
