@@ -113,4 +113,4 @@ body:has(#view-home:not(.active)) .profile-bar, body:has(#view-home:not(.active)
 #examNote .feature-note, #waNote .feature-note { margin: 0; border-width: 0 0 1px; border-radius: 0; background: var(--surface); }
 #callNote .feature-note { margin: 0; border: 0; color: #c9c2dd; text-align: center; }
 .wa-list .feature-note { margin: 6px 10px; }
-@media (max-width: 640px) { .feature-note { font-size: .68rem; } #examNote, #waNote, #callNote { max-height: 46px; } }
+@media (max-width: 640px) { .feature-note { font-size: .68rem; } #examNote, #waNote, #callNote { max-height: none; } #examNote { max-height: 110px; } .modal:has(.exam-calc:not([hidden])) #examNote { display: none; } }
