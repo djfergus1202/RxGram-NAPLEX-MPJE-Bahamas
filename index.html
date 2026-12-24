@@ -72,6 +72,7 @@
         <div id="waEmpty" class="wa-empty"><p>Pick a chat, or start a private one and send its invite link.</p></div>
         <div id="waPane" hidden>
           <div class="wa-bar"><button type="button" class="wa-icon wa-back" data-act="back" aria-label="Back to chats">←</button><div id="waHead"></div><div id="waActions"></div></div>
+          <div id="waNote"></div>
           <div id="waMsgs" class="wa-msgs" aria-live="polite"></div>
           <video id="waPreview" autoplay muted playsinline hidden></video>
           <form id="waForm" class="wa-form">
@@ -96,7 +97,6 @@
         <span class="small muted">Tap any tile to browse exams</span>
       </div>
       <div id="homeGrid" class="ig-grid"></div>
-      <p class="disclaimer">Independent educational study prototype — not affiliated with NABP®, any State Board of Pharmacy, PSI Services LLC, or The Bahamas Pharmacy Council. Bahamas law items cite the <em>Pharmacy Act, Chapter 227 (LRO 1/2017)</em>. Always verify current statutes and guidelines.</p>
     </section>
 
     <!-- VIEW: 200 NAPLEX EXAMS -->
@@ -212,6 +212,7 @@
         <button type="button" class="btn btn-soft" id="hlClearBtn" onclick="clearHighlights()">Clear highlights</button>
         <span id="hlHint" class="small muted" aria-live="polite"></span>
       </div>
+      <div id="examNote"></div>
       <div class="exam-main">
       <div id="examBody" class="modal-body"></div>
       <div id="examCalc" class="exam-calc" role="group" aria-label="Scientific and graphing calculator" hidden></div>
@@ -223,6 +224,7 @@
   <div id="callScreen" class="call-screen" role="dialog" aria-label="Call" hidden>
     <div class="call-head"><strong id="callName"></strong><span id="callStatus" aria-live="polite"></span><span id="recBadge" hidden>● REC</span></div>
     <div class="call-stage"><video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay playsinline muted></video></div>
+    <div id="callNote"></div>
     <div id="callBoard" class="call-board" hidden><button type="button" class="btn btn-primary" data-board="next">Share a NAPLEX question</button></div>
     <div id="callIncoming" class="call-actions" hidden><button type="button" class="btn go" data-act="accept">Accept</button><button type="button" class="btn end" data-act="decline">Decline</button></div>
     <div id="callControls" class="call-actions">
@@ -258,6 +260,7 @@
   <script src="public/js/calc.js"></script>
   <script src="public/js/engine.js"></script>
   <script src="public/js/tools.js"></script>
+  <script src="public/js/disclaimers.js"></script>
   <script src="public/js/sci-calc.js"></script>
   <script src="public/js/app.js"></script>
   <script src="public/js/tutor.js"></script>

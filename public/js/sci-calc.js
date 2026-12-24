@@ -42,7 +42,7 @@
         <div class="sci-row"><button type="button" data-do="zeros">Zeros &amp; intersections</button><button type="button" data-do="table">Table</button></div>
         <div class="sci-out" aria-live="polite"></div>
       </div>
-      <div class="calc-keys">${KEYS.map(([label, ins]) => `<button type="button" class="calc-key${label === "=" ? " eq" : /^[0-9.]$/.test(label) ? " num" : ""}" data-key="${label}" data-ins="${ins ?? label}">${label}</button>`).join("")}</div>`;
+      <div class="calc-keys">${KEYS.map(([label, ins]) => `<button type="button" class="calc-key${label === "=" ? " eq" : /^[0-9.]$/.test(label) ? " num" : ""}" data-key="${label}" data-ins="${ins ?? label}">${label}</button>`).join("")}</div>${w.RxNotes.note("calculator")}`;
 
     const q = s => root.querySelector(s);
     const display = q(".calc-display"), result = q(".calc-result"), canvas = q(".sci-canvas"), out = q(".sci-out");

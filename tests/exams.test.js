@@ -85,3 +85,9 @@ test("scientific and graphing calculator math", () => {
   assert.deepStrictEqual(roots(compile("1/x"), -10, 10.001), []); // a pole is not a zero
   assert.strictEqual(compile("2x")(4), 8);
 });
+
+test("every feature has a disclaimer", () => {
+  require("../public/js/disclaimers.js");
+  const { TEXT } = globalThis.RxNotes;
+  for (const key of ["home", "naplex", "mpje", "bahamas", "saved", "voice", "calc", "calculator", "highlight", "tutor", "chat", "call", "tutoring", "record", "alerts", "phone"]) assert.ok(TEXT[key]?.length > 20, key);
+});

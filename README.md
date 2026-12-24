@@ -41,3 +41,7 @@ Run as a web service (`npm start`; see `render.yaml`). On a static host only the
 - Call alerts: each person taps **Turn on call alerts**, then opens the chat once. Alerts are standard web notifications, not a full-screen ringing call, and the caller must stay on the line while you open the app (60 seconds). On iPhone and iPad, add the site to the Home Screen first and join chats from inside that app.
 - The dial pad opens the device's own phone dialer.
 - The tutor bot is rule-based, using the question bank; it is not an AI model.
+
+## Disclaimers
+
+Every feature shows its own disclaimer. The wording is in `public/js/disclaimers.js`.
