@@ -1,0 +1,75 @@
+/* UI upgrade layer: loaded last, refines styles.css and chat.css */
+:root { --bg: #f6f4fc; --border: #e7e1f6; --radius: 18px; --shadow: 0 1px 2px rgba(46,16,101,.06), 0 6px 20px rgba(46,16,101,.07); }
+[data-theme="dark"] { --bg: #0d0918; --border: #2c2045; --shadow: 0 6px 20px rgba(0,0,0,.45); }
+:focus-visible { outline: 3px solid #a855f7; outline-offset: 2px; }
+.container { max-width: 1120px; }
+.topbar { background: color-mix(in srgb, var(--surface) 86%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.topbar-inner { max-width: 1120px; }
+.search-input { border-radius: 999px; }
+.btn { border-radius: 999px; padding: 9px 16px; }
+.btn-primary { box-shadow: 0 4px 12px rgba(124,58,237,.28); }
+
+.profile-bar { padding: 22px; margin-bottom: 6px; border-radius: 24px; color: #fff; background: radial-gradient(circle at 90% 0%, rgba(255,255,255,.2), transparent 45%), var(--ig-grad); box-shadow: var(--shadow); }
+.profile-bar .profile-bio { color: rgba(255,255,255,.88); }
+.profile-bar .verified-dot { background: rgba(255,255,255,.24); }
+.profile-bar .avatar-ring { background: rgba(255,255,255,.35); }
+.profile-stats { gap: 8px; }
+.profile-stats span { background: rgba(255,255,255,.15); border-radius: 999px; padding: 4px 12px; }
+
+.ig-tabs { justify-content: flex-start; gap: 4px; padding: 5px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); box-shadow: var(--shadow); }
+.ig-tab { border: 0; border-radius: 999px; padding: 9px 14px; text-transform: none; letter-spacing: 0; font-size: .84rem; flex: 1 0 auto; justify-content: center; }
+.ig-tab.active { background: var(--accent); color: #fff; }
+
+.ig-grid { gap: 14px; }
+.tile, .tile-compact { aspect-ratio: auto; min-height: 172px; border-radius: var(--radius); padding: 18px; gap: 10px; box-shadow: var(--shadow); isolation: isolate; }
+.tile::after { content: ""; position: absolute; width: 140px; height: 140px; right: -45px; top: -55px; border-radius: 50%; background: rgba(255,255,255,.13); z-index: -1; }
+.tile:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.modal { border-radius: 24px; }
+.opt-btn { border-radius: 16px; }
+
+.bnav-btn { flex: 1; min-width: 0; padding: 6px 1px; }
+.bnav-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.bnav-btn .ico { display: grid; place-items: center; width: 42px; height: 28px; border-radius: 999px; }
+.bnav-btn.active { color: var(--accent); }
+.bnav-btn.active .ico { background: var(--surface-2); }
+
+/* Chats */
+#view-chats.active { box-shadow: var(--shadow); height: calc(100dvh - 168px); }
+.wa-bar { background: var(--ig-grad); padding: 12px 14px; min-height: 62px; }
+.wa-icon { min-width: 36px; min-height: 36px; border-radius: 50%; }
+.wa-bar .wa-icon { background: rgba(255,255,255,.14); }
+.wa-bar [data-act="new"] { border-radius: 999px; padding: 4px 14px; font-size: .85rem; font-weight: 700; }
+.wa-row:hover { background: var(--surface-2); }
+.wa-row.active { box-shadow: inset 4px 0 0 var(--accent); }
+.wa-avatar { background: linear-gradient(135deg, #ede4ff, #d8c4ff); }
+.wa-msgs { background-color: var(--bg); background-image: radial-gradient(rgba(124,58,237,.11) 1px, transparent 1px); background-size: 18px 18px; }
+.wa-msg { border-radius: 4px 16px 16px 16px; box-shadow: 0 1px 2px rgba(46,16,101,.08); border: 0; }
+.wa-msg.mine { border-radius: 16px 4px 16px 16px; background: var(--accent); color: #fff; }
+.wa-chips .btn { background: var(--surface); border: 1px solid var(--border); }
+.wa-form .wa-icon:not(.recording) { background: var(--surface-2); }
+.call-screen { background: radial-gradient(circle at 50% 0%, #3b1d78, #14101f 65%); }
+#localVideo { border: 2px solid rgba(255,255,255,.7); }
+
+@media (min-width: 721px) {
+  .bottom-nav { display: none; }
+  .container, body.chat-mode .container { padding-bottom: 28px; }
+}
+@media (max-width: 720px) {
+  .ig-tabs { display: none; }
+  .bottom-nav { height: calc(62px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); }
+  .ig-grid { gap: 10px; }
+  .tile, .tile-compact { min-height: 158px; padding: 13px; }
+  .profile-bar { padding: 16px; gap: 14px; }
+  #view-chats.active { height: calc(100dvh - 160px - env(safe-area-inset-bottom)); }
+}
+@media (max-width: 420px) { .bnav-btn { font-size: .6rem; } .bnav-btn .ico { width: 36px; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+/* Header and story shortcuts belong to the Feed only */
+body:has(#view-home:not(.active)) .profile-bar, body:has(#view-home:not(.active)) .stories-row { display: none; }
+@media (max-width: 720px) {
+  .profile-bar .avatar-ring, .profile-bar .profile-bio { display: none; }
+  .profile-info h1 { font-size: 1.1rem; margin-bottom: 10px; }
+  .profile-stats { gap: 6px; font-size: .76rem; }
+  .profile-stats span { padding: 2px 9px; }
+}
