@@ -113,6 +113,7 @@
       row("tutor", "🤖", "NAPLEX Tutor Bot", last("tutor") || "Tap to start studying") +
       row("phone", "📞", "Phone a number", "Uses your phone's dialer") +
       (data.push ? "" : `<button class="wa-alerts" data-act="alerts">🔔 Turn on call alerts</button>`) +
+      window.RxNotes.note("alerts") +
       data.chats.map(c => row(c.id, "👤", c.name || "Waiting for them to join", last(c.id) || "Private chat", c.unread)).join("");
     view.classList.toggle("in-chat", !!open);
 
@@ -120,6 +121,7 @@
     const chat = data.chats.find(c => c.id === open);
     $("waPane").hidden = !open; $("waEmpty").hidden = !!open;
     if (!open) return;
+    $("waNote").innerHTML = window.RxNotes.note(open === "tutor" || open === "phone" ? open : "chat");
     const link = links[open];
     head.innerHTML = open === "tutor" ? "<strong>NAPLEX Tutor Bot</strong><span>Guided tutor · answers from the question bank</span>"
       : open === "phone" ? "<strong>Phone a number</strong><span>Mobile and landline calls use your phone plan</span>"
@@ -220,7 +222,7 @@
       $("waPreview").hidden = true; $("waPreview").srcObject = null;
       document.querySelectorAll("[data-record]").forEach(b => b.classList.remove("recording"));
       const blob = new Blob(parts, { type: mimeType.split(";")[0] });
-      if (!confirm(`Send this ${video ? "video" : "voice"} message?`)) return;
+      if (!confirm(`Send this ${video ? "video" : "voice"} message?\n\nDo not include patient information. It cannot be unsent.`)) return;
       const id = uid();
       await putClip(id, blob);
       const m = add(room, { mine: true, clip: id, kind: video ? "video" : "audio" });
@@ -241,6 +243,7 @@
     $("callScreen").className = `call-screen mode-${call.mode}`;
     $("callName").textContent = data.chats.find(c => c.id === call.room)?.name || "Call";
     $("callIncoming").hidden = !incoming;
+    $("callNote").innerHTML = window.RxNotes.note("call") + (call.mode === "tutoring" ? window.RxNotes.note("tutoring") : "");
     $("callControls").hidden = incoming;
     $("callBoard").hidden = call.mode !== "tutoring" || incoming;
     if (!call.board) $("callBoard").innerHTML = `<button type="button" class="btn btn-primary" data-board="next">Share a NAPLEX question</button>`;
@@ -323,7 +326,7 @@
       return;
     }
     if (m.type === "ice") return current.pc?.remoteDescription ? current.pc.addIceCandidate(m.candidate).catch(() => {}) : current.ice.push(m.candidate);
-    if (m.type === "rec-ask") return send(room, { type: confirm("The other person wants to record this call. Allow it?") ? (current.peerRec = true, recBadge(), "rec-ok") : "rec-no" });
+    if (m.type === "rec-ask") return send(room, { type: confirm(`The other person wants to record this call. Allow it?\n\n${window.RxNotes.TEXT.record}`) ? (current.peerRec = true, recBadge(), "rec-ok") : "rec-no" });
     if (m.type === "rec-ok" && current.asked) return record();
     if (m.type === "rec-no") { current.asked = false; return status("They did not allow recording."); }
     if (m.type === "rec-stop") { current.peerRec = false; return recBadge(); }
@@ -399,6 +402,7 @@
     if (!call?.pc) return;
     if (call.rec) return stopRecording();
     if (!mimeFor(true)) return alert("This browser cannot record calls.");
+    if (!confirm(`Ask to record this call?\n\n${window.RxNotes.TEXT.record}`)) return;
     call.asked = true; status("Asking permission to record…");
     send(call.room, { type: "rec-ask" });
   }

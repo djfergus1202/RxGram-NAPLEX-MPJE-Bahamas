@@ -399,6 +399,8 @@
   };
 
   function renderExam() {
+    const track = curExam.key.startsWith("NAPLEX-") ? "naplex" : curExam.key.startsWith("BS-") ? "bahamas" : "mpje";
+    el("examNote").innerHTML = window.RxNotes.note(track) + (track === "naplex" ? window.RxNotes.note("highlight") : "");
     if (!curExam) return;
     document.getElementById("examHead").className = "modal-head " + curExam.grad;
     document.getElementById("examTag").textContent = curExam.tag;

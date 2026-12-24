@@ -107,3 +107,10 @@ body:has(#view-home:not(.active)) .profile-bar, body:has(#view-home:not(.active)
 }
 .wa-alerts { display: block; width: 100%; padding: 10px; font-weight: 800; font-size: .84rem; color: var(--accent); background: var(--surface-2); }
 .wa-bar [data-act="new"] { margin-left: auto; }
+/* Per-feature disclaimers */
+.feature-note { font-size: .72rem; line-height: 1.4; color: var(--text-muted); padding: 7px 12px; margin: 10px 0 0; border: 1px dashed var(--border); border-radius: 10px; }
+#examNote, #waNote, #callNote { flex-shrink: 0; max-height: 58px; overflow-y: auto; }
+#examNote .feature-note, #waNote .feature-note { margin: 0; border-width: 0 0 1px; border-radius: 0; background: var(--surface); }
+#callNote .feature-note { margin: 0; border: 0; color: #c9c2dd; text-align: center; }
+.wa-list .feature-note { margin: 6px 10px; }
+@media (max-width: 640px) { .feature-note { font-size: .68rem; } #examNote, #waNote, #callNote { max-height: 46px; } }
