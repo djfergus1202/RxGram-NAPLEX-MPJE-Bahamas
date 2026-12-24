@@ -6,7 +6,8 @@ const route = require("./server/routes");
 const chat = require("./server/chat");
 
 const PUBLIC = path.join(__dirname, "public");
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".png": "image/png", ".webmanifest": "application/manifest+json" };
+const ROOT_FILES = ["index.html", "sw.js", "manifest.webmanifest"];
 
 function send(res, status, type, body) {
   res.writeHead(status, { "Content-Type": type, "X-Content-Type-Options": "nosniff" });
@@ -22,9 +23,10 @@ function handler(req, res) {
     const [status, body] = route(pathname, url.searchParams);
     return send(res, status, "application/json; charset=utf-8", JSON.stringify(body));
   }
-  // Only index.html and files under public/ are ever served.
-  const file = pathname === "/" || pathname === "/index.html" ? path.join(__dirname, "index.html") : path.join(__dirname, pathname);
-  if (file !== path.join(__dirname, "index.html") && !file.startsWith(PUBLIC + path.sep)) return send(res, 404, "text/plain", "Not found");
+  // Only the root files above and files under public/ are ever served.
+  const root = pathname === "/" ? "index.html" : ROOT_FILES.find(f => pathname === "/" + f);
+  const file = path.join(__dirname, root || pathname);
+  if (!root && !file.startsWith(PUBLIC + path.sep)) return send(res, 404, "text/plain", "Not found");
   fs.readFile(file, (err, data) => err ? send(res, 404, "text/plain", "Not found") : send(res, 200, TYPES[path.extname(file)] || "application/octet-stream", data));
 }
 

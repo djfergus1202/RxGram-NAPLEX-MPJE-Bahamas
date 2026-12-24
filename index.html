@@ -2,11 +2,14 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Rx Coach — NAPLEX • MPJE • Bahamas Pharmacy Law</title>
   <meta name="theme-color" content="#6d28d9" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/public/icons/icon-192.png" />
   <link rel="stylesheet" href="public/css/styles.css" />
   <link rel="stylesheet" href="public/css/chat.css" />
+  <link rel="stylesheet" href="public/css/upgrade.css" />
 </head>
 <body>
   <header class="topbar">
@@ -62,7 +65,7 @@
     <!-- VIEW: CHATS -->
     <section id="view-chats" class="view">
       <div class="wa-side">
-        <div class="wa-bar"><strong>Chats</strong><button type="button" class="wa-icon" data-act="new" title="New private chat">➕ New chat</button></div>
+        <div class="wa-bar"><strong>Chats</strong><button type="button" class="wa-icon" data-act="new" title="New private chat">➕ New chat</button><button type="button" class="wa-icon" data-act="join" title="Join with an invite link" aria-label="Join with an invite link">📥</button></div>
         <div id="waList" class="wa-list"></div>
       </div>
       <div class="wa-main">
@@ -181,6 +184,7 @@
       <div class="panel">
         <h2 class="panel-title">🧮 Manual Pharmacy Calculation Memory Tricks</h2>
         <p class="panel-sub">Alligation X-Method, Specific Gravity, %, Ratio Strength, C₁V₁ = C₂V₂, IV Drips, mEq/mOsm &amp; Corrected Labs — plus live solvers.</p>
+        <div id="sciPage" class="sci-page mt-3"></div>
         <div id="calcSolvers" class="mt-3"></div>
       </div>
       <div id="calcGrid" class="calc-grid"></div>
@@ -203,18 +207,14 @@
         </div>
       </div>
       <div id="examTools" class="exam-tools" hidden>
-        <button type="button" class="btn btn-soft" id="calcBtn" aria-expanded="false" aria-controls="examCalc" onclick="toggleCalc()">🧮 Calculator</button>
+        <button type="button" class="btn btn-soft" id="calcBtn" aria-expanded="false" aria-controls="examCalc" onclick="toggleCalc()">🧮 Sci / Graph calculator</button>
         <button type="button" class="btn btn-soft" id="hlBtn" onclick="highlightSelection()">🖍 Highlight</button>
         <button type="button" class="btn btn-soft" id="hlClearBtn" onclick="clearHighlights()">Clear highlights</button>
         <span id="hlHint" class="small muted" aria-live="polite"></span>
       </div>
       <div class="exam-main">
       <div id="examBody" class="modal-body"></div>
-      <div id="examCalc" class="exam-calc" role="group" aria-label="Calculator" hidden>
-        <input id="calcDisplay" class="calc-display" inputmode="none" autocomplete="off" aria-label="Calculator entry" onkeydown="calcKeydown(event)">
-        <output id="calcResult" class="calc-result" aria-live="polite"></output>
-        <div id="calcKeys" class="calc-keys"></div>
-      </div>
+      <div id="examCalc" class="exam-calc" role="group" aria-label="Scientific and graphing calculator" hidden></div>
       </div>
       <div id="examFoot" class="modal-foot"></div>
     </div>
@@ -236,13 +236,14 @@
 
   <!-- Bottom Navigation -->
   <nav class="bottom-nav">
-    <button class="bnav-btn" data-view="chats" onclick="switchView('chats')"><span class="ico">💬</span><span>Chats</span></button>
-    <button class="bnav-btn active" data-view="home" onclick="switchView('home')"><span class="ico">▦</span><span>Feed</span></button>
-    <button class="bnav-btn" data-view="naplex" onclick="switchView('naplex')"><span class="ico">💊</span><span>NAPLEX</span></button>
-    <button class="bnav-btn" data-view="mpje" onclick="switchView('mpje')"><span class="ico">⚖️</span><span>MPJE</span></button>
-    <button class="bnav-btn" data-view="bahamas" onclick="switchView('bahamas')"><span class="ico">🇧🇸</span><span>Bahamas</span></button>
-    <button class="bnav-btn" data-view="voice" onclick="switchView('voice')"><span class="ico">🎙️</span><span>Voice</span></button>
-    <button class="bnav-btn" data-view="calc" onclick="switchView('calc')"><span class="ico">🧮</span><span>Calcs</span></button>
+    <button class="bnav-btn" data-view="chats" onclick="switchView('chats')"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span><span>Chats</span></button>
+    <button class="bnav-btn active" data-view="home" onclick="switchView('home')"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></span><span>Feed</span></button>
+    <button class="bnav-btn" data-view="naplex" onclick="switchView('naplex')"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M9.5 9.5l5 5"/></svg></span><span>NAPLEX</span></button>
+    <button class="bnav-btn" data-view="mpje" onclick="switchView('mpje')"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M7 20h10M5 7h14M5 7l-3 6h6zM19 7l-3 6h6z"/></svg></span><span>MPJE</span></button>
+    <button class="bnav-btn" data-view="bahamas" onclick="switchView('bahamas')"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 5h13l-3 4 3 4H5"/></svg></span><span>Bahamas</span></button>
+    <button class="bnav-btn" data-view="saved" onclick="switchView('saved')"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4z"/></svg></span><span>Saved</span></button>
+    <button class="bnav-btn" data-view="voice" onclick="switchView('voice')"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></span><span>Voice</span></button>
+    <button class="bnav-btn" data-view="calc" onclick="switchView('calc')"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg></span><span>Calcs</span></button>
   </nav>
 
   <script src="public/data/data-bahamas.js"></script>
@@ -257,8 +258,10 @@
   <script src="public/js/calc.js"></script>
   <script src="public/js/engine.js"></script>
   <script src="public/js/tools.js"></script>
+  <script src="public/js/sci-calc.js"></script>
   <script src="public/js/app.js"></script>
   <script src="public/js/tutor.js"></script>
+  <script src="public/js/push.js"></script>
   <script src="public/js/chat.js"></script>
 </body>
 </html>

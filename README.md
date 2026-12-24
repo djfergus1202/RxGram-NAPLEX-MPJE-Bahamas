@@ -38,5 +38,6 @@ Run as a web service (`npm start`; see `render.yaml`). On a static host only the
 - Private chats hold two people: whoever first opens the invite link. Messages are not stored on the server; ones sent while the other person is offline wait in memory and are lost if the server restarts.
 - Calls are direct browser-to-browser (WebRTC) with a public STUN server. Set `TURN_URL`, `TURN_USER` and `TURN_PASS` if calls fail on strict networks.
 - Recording needs the other person's permission and saves a file on the recorder's device.
+- Call alerts: each person taps **Turn on call alerts**, then opens the chat once. Alerts are standard web notifications, not a full-screen ringing call, and the caller must stay on the line while you open the app (60 seconds). On iPhone and iPad, add the site to the Home Screen first and join chats from inside that app.
 - The dial pad opens the device's own phone dialer.
 - The tutor bot is rule-based, using the question bank; it is not an AI model.
