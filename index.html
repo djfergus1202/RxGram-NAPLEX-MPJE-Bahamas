@@ -173,7 +173,20 @@
           <button class="icon-btn" style="color:#fff;background:rgba(0,0,0,0.25);" onclick="closeExam()">✕</button>
         </div>
       </div>
+      <div id="examTools" class="exam-tools" hidden>
+        <button type="button" class="btn btn-soft" id="calcBtn" aria-expanded="false" aria-controls="examCalc" onclick="toggleCalc()">🧮 Calculator</button>
+        <button type="button" class="btn btn-soft" id="hlBtn" onclick="highlightSelection()">🖍 Highlight</button>
+        <button type="button" class="btn btn-soft" id="hlClearBtn" onclick="clearHighlights()">Clear highlights</button>
+        <span id="hlHint" class="small muted" aria-live="polite"></span>
+      </div>
+      <div class="exam-main">
       <div id="examBody" class="modal-body"></div>
+      <div id="examCalc" class="exam-calc" role="group" aria-label="Calculator" hidden>
+        <input id="calcDisplay" class="calc-display" inputmode="none" autocomplete="off" aria-label="Calculator entry" onkeydown="calcKeydown(event)">
+        <output id="calcResult" class="calc-result" aria-live="polite"></output>
+        <div id="calcKeys" class="calc-keys"></div>
+      </div>
+      </div>
       <div id="examFoot" class="modal-foot"></div>
     </div>
   </div>
@@ -199,6 +212,7 @@
   <script src="public/data/data-law-suite.js"></script>
   <script src="public/js/calc.js"></script>
   <script src="public/js/engine.js"></script>
+  <script src="public/js/tools.js"></script>
   <script src="public/js/app.js"></script>
 </body>
 </html>

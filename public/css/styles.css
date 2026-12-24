@@ -356,3 +356,31 @@ button { cursor: pointer; border: none; background: none; }
 .opt-btn.picked { border-color: var(--accent); background: var(--surface-2); }
 .num-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .num-row .search-input { max-width: 200px; }
+
+/* NAPLEX exam tools */
+.exam-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 20px; border-bottom: 1px solid var(--border); }
+.exam-tools[hidden], .exam-calc[hidden] { display: none; }
+#qStem { user-select: text; -webkit-user-select: text; }
+mark.hl { background: #fde047; color: #111827; border-radius: 2px; cursor: pointer; }
+.exam-main { display: flex; flex: 1; min-height: 0; }
+.exam-main .modal-body { min-width: 0; }
+.exam-calc { width: 260px; flex-shrink: 0; overflow-y: auto; padding: 10px; border-left: 1px solid var(--border); background: var(--surface-2); }
+.calc-display { width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); text-align: right; font: 700 1.05rem ui-monospace, Menlo, monospace; }
+.calc-result { display: block; min-height: 1.4em; text-align: right; font-size: 0.85rem; color: var(--text-muted); }
+.calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.calc-key { padding: 7px 0; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 700; }
+.calc-key.eq { grid-column: span 2; background: var(--accent); color: #fff; }
+@media (max-width: 640px) {
+  .exam-tools { padding: 6px 10px; gap: 6px; }
+  .exam-tools .btn { padding: 6px 9px; font-size: 0.78rem; }
+  .exam-main { flex-direction: column; }
+  .exam-calc { width: 100%; border-left: 0; border-top: 1px solid var(--border); padding: 6px 8px; }
+  .calc-display { padding: 4px 10px; }
+  .calc-result { min-height: 1.2em; }
+  .calc-keys { gap: 4px; }
+  .calc-key { padding: 3px 0; }
+  .modal:has(.exam-calc:not([hidden])) { max-height: 98vh; }
+  .modal:has(.exam-calc:not([hidden])) .q-pills { display: none; }
+  .modal:has(.exam-calc:not([hidden])) .modal-head { padding: 8px 14px; }
+  .modal:has(.exam-calc:not([hidden])) .modal-foot { padding: 8px 14px; }
+}

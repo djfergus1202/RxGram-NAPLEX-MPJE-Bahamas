@@ -267,6 +267,92 @@
   // =========================================================================
   // EXAM PLAYER MODAL (WITH PAUSE/RESUME TIMER)
   // =========================================================================
+  // ---- NAPLEX exam tools: calculator + highlighter --------------------------
+  const CALC_KEYS = ["C", "(", ")", "⌫", "√", "^", "%", "÷", "7", "8", "9", "×", "4", "5", "6", "−", "1", "2", "3", "+", "0", ".", "="];
+  let pendingSel = null; // last text selection made inside the question stem
+  const el = id => document.getElementById(id);
+
+  function showTools() {
+    const on = !!curExam && curExam.key.startsWith("NAPLEX-") && !curExam.paused && !curExam.finished;
+    el("examTools").hidden = !on;
+    el("examCalc").hidden = !on || el("calcBtn").getAttribute("aria-expanded") !== "true";
+    if (on) el("hlClearBtn").disabled = !curExam.highlights?.[curExam.idx]?.length;
+  }
+  function resetCalc() {
+    el("calcBtn").setAttribute("aria-expanded", "false");
+    el("calcDisplay").value = "";
+    el("calcResult").textContent = "";
+  }
+  window.toggleCalc = () => {
+    const b = el("calcBtn");
+    b.setAttribute("aria-expanded", String(b.getAttribute("aria-expanded") !== "true"));
+    if (!el("calcKeys").childElementCount) {
+      el("calcKeys").innerHTML = CALC_KEYS.map(k => `<button type="button" class="calc-key${k === "=" ? " eq" : ""}" data-key="${k}">${k}</button>`).join("");
+      el("calcKeys").addEventListener("click", e => { if (e.target.dataset.key) calcPress(e.target.dataset.key); });
+    }
+    showTools();
+  };
+  function calcRun() {
+    const d = el("calcDisplay"), out = el("calcResult");
+    if (!d.value.trim()) return;
+    try { const v = window.RxTools.evaluate(d.value); out.textContent = "= " + v; d.value = String(v); }
+    catch { out.textContent = "Check the expression"; }
+  }
+  function calcPress(k) {
+    const d = el("calcDisplay");
+    if (k === "=") return calcRun();
+    if (k === "C") { d.value = ""; el("calcResult").textContent = ""; return; }
+    if (k === "⌫") { d.value = d.value.slice(0, -1); return; }
+    d.value += k === "√" ? "√(" : k;
+  }
+  window.calcKeydown = e => {
+    if (e.key === "Enter" || e.key === "=") { e.preventDefault(); calcRun(); }
+    else if (e.key === "Escape") window.toggleCalc();
+  };
+
+  document.addEventListener("selectionchange", () => {
+    const stem = el("qStem"), sel = window.getSelection();
+    if (!stem || !sel.rangeCount || sel.isCollapsed) return;
+    const r = sel.getRangeAt(0);
+    if (!r.intersectsNode(stem)) return;
+    const offset = (node, at, fallback) => {
+      if (!stem.contains(node)) return fallback; // selection ran past the stem
+      const before = document.createRange();
+      before.selectNodeContents(stem);
+      before.setEnd(node, at);
+      return before.toString().length;
+    };
+    pendingSel = { exam: curExam.key, idx: curExam.idx, start: offset(r.startContainer, r.startOffset, 0), end: offset(r.endContainer, r.endOffset, stem.textContent.length) };
+  });
+  window.highlightSelection = () => {
+    const p = pendingSel;
+    if (!curExam || !p || p.exam !== curExam.key || p.idx !== curExam.idx) {
+      el("hlHint").textContent = "Select words in the question first.";
+      return;
+    }
+    const all = (curExam.highlights = curExam.highlights || {});
+    all[p.idx] = window.RxTools.addRange(all[p.idx], p.start, p.end);
+    pendingSel = null;
+    window.getSelection().removeAllRanges();
+    keepProgress();
+    renderExam();
+  };
+  window.clearHighlights = () => {
+    if (!curExam?.highlights) return;
+    delete curExam.highlights[curExam.idx];
+    keepProgress();
+    renderExam();
+  };
+  document.addEventListener("click", e => {
+    const mark = e.target.closest && e.target.closest("#qStem mark.hl");
+    if (!mark || !curExam || !window.getSelection().isCollapsed) return;
+    curExam.highlights[curExam.idx].splice(Number(mark.dataset.hl), 1);
+    keepProgress();
+    renderExam();
+  });
+  // Keep the text selection alive while the Highlight button is pressed.
+  document.addEventListener("pointerdown", e => { if (e.target.id === "hlBtn") e.preventDefault(); });
+
   window.startExam = function (key) {
     const meta = findExamByKey(key);
     if (!meta) return;
@@ -275,14 +361,16 @@
       questions: window.RxEngine.build(meta), idx: 0, answers: {}, paused: false, secs: 0, finished: false,
       ...(state.progress[meta.key] || {})
     };
+    resetCalc();
+    pendingSel = null;
     document.getElementById("examModal").classList.add("open");
     startTimer();
     renderExam();
     keepClock();
   };
   function keepProgress() {
-    if (!curExam || curExam.finished || !Object.keys(curExam.answers).length) return;
-    state.progress[curExam.key] = { idx: curExam.idx, answers: curExam.answers, checked: curExam.checked, secs: curExam.secs };
+    if (!curExam || curExam.finished || !(Object.keys(curExam.answers).length || Object.values(curExam.highlights || {}).some(r => r.length))) return;
+    state.progress[curExam.key] = { idx: curExam.idx, answers: curExam.answers, checked: curExam.checked, highlights: curExam.highlights, secs: curExam.secs };
     saveState();
   }
   window.addEventListener("pagehide", keepProgress);
@@ -337,6 +425,8 @@
     document.getElementById("bookmarkBtn").textContent = state.saved.includes(curExam.key) ? "🔖 Saved" : "🔖";
     const body = document.getElementById("examBody");
     const foot = document.getElementById("examFoot");
+    showTools();
+    el("hlHint").textContent = "";
 
     if (curExam.paused) {
       body.innerHTML = `<div class="pause-overlay"><div style="font-size:2.5rem;">⏸</div><h3 class="mt-2">Exam Paused</h3><p class="muted small mt-2">Timer is frozen and question stem is hidden.</p><button class="btn btn-primary mt-3" onclick="togglePause()">▶ Resume Exam</button></div>`;
@@ -381,7 +471,7 @@
         <span class="small muted">Question <strong>${curExam.idx + 1}</strong> of ${curExam.questions.length}</span>
         <span class="cite-tag">${esc(q.cite)}</span>
       </div>
-      <p class="mb-3" style="font-size:1.02rem;font-weight:700;white-space:pre-line;">${esc(q.q)}</p>
+      <p id="qStem" class="mb-3" style="font-size:1.02rem;font-weight:700;white-space:pre-line;">${window.RxTools.markHTML(q.q, curExam.highlights?.[curExam.idx], esc)}</p>
       <div>
         ${q.type === "num" ? `
           <form class="num-row" onsubmit="submitNum(event)">
