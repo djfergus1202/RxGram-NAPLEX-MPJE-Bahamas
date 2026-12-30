@@ -1,8 +1,7 @@
-// Rx Coach — Purple Webservice Frontend: NAPLEX (200×220 Qs) • MPJE (8×100) • Bahamas Ch. 227 (100)
+// Rx Coach — UI: NAPLEX (200×220 Qs) • MPJE (8×100×100 Qs) • Bahamas Ch. 227
 (function () {
-  const STORE_KEY = "rxcoach_suite_v2";
+  const STORE_KEY = "rxgram_suite_v1";
   const PER_PAGE = 24;
-  let apiOnline = false;
 
   const defaultState = {
     theme: "light",
@@ -10,6 +9,7 @@
     lastDate: new Date().toISOString().slice(0, 10),
     completed: {}, // { [examKey]: { score, total, pct, date } }
     saved: [],     // [examKey]
+    progress: {}, // { [examKey]: { idx, answers, secs } } unfinished attempts
     srs: {}        // { [cardId]: { reps, interval, ease, due } }
   };
 
@@ -46,13 +46,6 @@
       state.lastDate = today;
     }
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {}
-    if (apiOnline) {
-      fetch("/api/v1/state", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(state)
-      }).catch(() => {});
-    }
     updateStats();
   }
   function esc(s) {
@@ -62,80 +55,8 @@
     return String(s || "").toLowerCase().replace(/[^a-z0-9./+\-\s]/g, "").replace(/\s+/g, " ").trim();
   }
 
-  // Deterministic seeded PRNG so every exam # is unique & reproducible
-  function seededRng(seed) {
-    let a = seed >>> 0;
-    return () => {
-      a |= 0; a = (a + 0x6D2B79F5) | 0;
-      let t = Math.imul(a ^ (a >>> 15), 1 | a);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
-  function hashStr(str) {
-    let h = 2166136261;
-    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
-    return h >>> 0;
-  }
-  function pickDeterministic(pool, count, seedKey) {
-    const rng = seededRng(hashStr(seedKey));
-    const arr = pool.slice();
-    for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(rng() * (i + 1));
-      [arr[i], arr[j]] = [arr[j], arr[i]];
-    }
-    return arr.slice(0, Math.min(count, arr.length));
-  }
-
-  // =========================================================================
-  // BUILD ALL 1,100 EXAM METADATA OBJECTS
-  // =========================================================================
-  const NAPLEX_EXAMS = Array.from({ length: 200 }, (_, i) => {
-    const n = i + 1;
-    const dom = window.NAPLEX_DOMAINS[i % window.NAPLEX_DOMAINS.length];
-    return {
-      key: `NAPLEX-${n}`,
-      track: "naplex",
-      num: n,
-      domain: dom,
-      title: `NAPLEX Exam #${n}`,
-      sub: `${dom} Focus • 220 Qs`,
-      tag: `NAPLEX 220-Q • ${dom}`,
-      grad: "g-naplex"
-    };
-  });
-
-  const MPJE_EXAMS_BY_STATE = {};
-  window.MPJE_STATES.forEach(st => {
-    MPJE_EXAMS_BY_STATE[st.code] = Array.from({ length: 100 }, (_, i) => {
-      const n = i + 1;
-      return {
-        key: `MPJE-${st.code}-${n}`,
-        track: "mpje",
-        state: st.code,
-        num: n,
-        title: `${st.code} MPJE #${n}`,
-        sub: `${st.style} • 10 Qs`,
-        tag: `${st.code} MPJE • Exam #${n}`,
-        grad: st.grad
-      };
-    });
-  });
-
-  const BAHAMAS_EXAMS = Array.from({ length: 100 }, (_, i) => {
-    const n = i + 1;
-    const part = window.BAHAMAS_PARTS[i % window.BAHAMAS_PARTS.length];
-    return {
-      key: `BS-${n}`,
-      track: "bahamas",
-      num: n,
-      domain: part,
-      title: `Bahamas Exam #${n}`,
-      sub: `Ch. 227: ${part} • 10 Qs`,
-      tag: `Bahamas Ch. 227 • ${part}`,
-      grad: "g-bs"
-    };
-  });
+  const CATALOG = window.RxEngine.catalog();
+  const NAPLEX_EXAMS = CATALOG.naplex, MPJE_EXAMS_BY_STATE = CATALOG.mpje, BAHAMAS_EXAMS = CATALOG.bahamas;
 
   function findExamByKey(key) {
     if (key.startsWith("NAPLEX-")) return NAPLEX_EXAMS.find(e => e.key === key);
@@ -145,22 +66,6 @@
       return (MPJE_EXAMS_BY_STATE[st] || []).find(e => e.key === key);
     }
     return null;
-  }
-
-  function assembleQuestions(exam) {
-    if (window.RX_GEN) {
-      if (exam.track === "naplex") return window.RX_GEN.buildNaplex220(exam.key, exam.domain);
-      if (exam.track === "bahamas") return window.RX_GEN.buildBahamas(exam.key, exam.domain, 10);
-      if (exam.track === "mpje") return window.RX_GEN.buildMpje(exam.key, exam.state, 10);
-    }
-    return [];
-  }
-
-  function gradeQ(q, ans) {
-    if (window.RX_GEN && typeof window.RX_GEN.gradeAnswer === "function") {
-      return window.RX_GEN.gradeAnswer(q, ans);
-    }
-    return Number(ans) === Number(q.a);
   }
 
   // Theme
@@ -193,6 +98,8 @@
   // Views
   window.switchView = function (view, opts) {
     activeView = view;
+    document.body.classList.toggle("chat-mode", view === "chats");
+    if (view === "chats") window.RxChat?.render();
     if (opts && opts.mpjeState) { mpjeState = opts.mpjeState; mpjePage = 1; }
     document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + view));
     document.querySelectorAll(".ig-tab, .bnav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === view));
@@ -202,7 +109,7 @@
     if (view === "bahamas") renderBahamas();
     if (view === "saved") renderSaved();
     if (view === "voice") renderCR();
-    if (view === "calc") renderCalc();
+    if (view === "calc") { renderCalc(); window.RxSci.page(document.getElementById("sciPage")); }
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -221,8 +128,7 @@
       { label: "Bahamas", emoji: "🇧🇸", cls: "bahamas", fn: "switchView('bahamas')" },
       ...window.MPJE_STATES.map(s => ({ label: s.code, emoji: s.emoji, cls: "", fn: `switchView('mpje', {mpjeState:'${s.code}'})` })),
       { label: "Voice", emoji: "🎙️", cls: "", fn: "switchView('voice')" },
-      { label: "Calcs", emoji: "🧮", cls: "", fn: "switchView('calc')" },
-      { label: "Concepts", emoji: "📚", cls: "", fn: "location.href='concepts.html'" }
+      { label: "Calcs", emoji: "🧮", cls: "", fn: "switchView('calc')" }
     ];
     document.getElementById("storiesRow").innerHTML = items.map(it => `
       <div class="story-item" onclick="${it.fn}">
@@ -236,8 +142,7 @@
   function renderHome() {
     const done = Object.keys(state.completed);
     const tracks = [
-      { grad: "g-naplex", pill: "200 × 220 Qs", emoji: "💊", title: "NAPLEX 2025/2026", sub: "220 questions per exam • Numeric, EHR, TPN & Rx cards", foot: `${done.filter(k => k.startsWith("NAPLEX-")).length}/200 done`, fn: "switchView('naplex')" },
-      { grad: "g-concepts", pill: "MASTER OUTLINE", emoji: "📚", title: "Concepts Outline", sub: "Molecule → Receptor → SOAP → Treatment & HBV/HCV tables", foot: "12 modules", fn: "location.href='concepts.html'" },
+      { grad: "g-naplex", pill: "200 EXAMS", emoji: "💊", title: "NAPLEX 2025/2026", sub: "All 6 NABP domains • Clinical & calculations", foot: `${done.filter(k => k.startsWith("NAPLEX-")).length}/200 done`, fn: "switchView('naplex')" },
       { grad: "g-bs", pill: "100 EXAMS", emoji: "🇧🇸", title: "Bahamas Pharmacy Act", sub: "Ch. 227 (LRO 1/2017) • Parts I–XIII & Schedules", foot: `${done.filter(k => k.startsWith("BS-")).length}/100 done`, fn: "switchView('bahamas')" },
       ...window.MPJE_STATES.map(st => ({
         grad: st.grad, pill: "100 EXAMS", emoji: st.emoji, title: `${st.code} MPJE`, sub: `${st.name} • ${st.style}`,
@@ -272,7 +177,7 @@
           <p>${esc(e.sub)}</p>
         </div>
         <div class="tile-foot">
-          <span>${rec ? "Retake" : "Start Exam"}</span>
+          <span>${state.progress[e.key] ? `Resume (${Object.keys(state.progress[e.key].answers).length}/${e.length})` : rec ? "Retake" : "Start Exam"}</span>
           <span>→</span>
         </div>
       </button>
@@ -364,41 +269,94 @@
   // =========================================================================
   // EXAM PLAYER MODAL (WITH PAUSE/RESUME TIMER)
   // =========================================================================
-  window.startExam = async function (key) {
-    const meta = findExamByKey(key);
-    if (!meta) return;
-    let questions = null;
-    if (apiOnline) {
-      try {
-        const res = await fetch("/api/v1/exams/" + encodeURIComponent(key));
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data.questions)) questions = data.questions;
-        }
-      } catch {}
-    }
-    if (!questions) questions = assembleQuestions(meta);
-    const isNaplex = meta.track === "naplex";
-    curExam = {
-      key: meta.key, title: meta.title, tag: meta.tag, grad: meta.grad, track: meta.track,
-      questions, idx: 0, answers: {}, submitted: {}, paused: false,
-      secs: isNaplex ? 6 * 3600 : 0, countdown: isNaplex, finished: false
+  // ---- NAPLEX exam tools: calculator + highlighter --------------------------
+  let pendingSel = null; // last text selection made inside the question stem
+  const el = id => document.getElementById(id);
+
+  function showTools() {
+    const on = !!curExam && curExam.key.startsWith("NAPLEX-") && !curExam.paused && !curExam.finished;
+    el("examTools").hidden = !on;
+    el("examCalc").hidden = !on || el("calcBtn").getAttribute("aria-expanded") !== "true";
+    if (on) el("hlClearBtn").disabled = !curExam.highlights?.[curExam.idx]?.length;
+  }
+  function resetCalc() {
+    el("calcBtn").setAttribute("aria-expanded", "false");
+    examCalc?.reset();
+  }
+  let examCalc = null;
+  window.toggleCalc = () => {
+    const b = el("calcBtn");
+    b.setAttribute("aria-expanded", String(b.getAttribute("aria-expanded") !== "true"));
+    examCalc ||= window.RxSci.mount(el("examCalc"), { onClose: window.toggleCalc });
+    showTools();
+  };
+
+  document.addEventListener("selectionchange", () => {
+    const stem = el("qStem"), sel = window.getSelection();
+    if (!stem || !sel.rangeCount || sel.isCollapsed) return;
+    const r = sel.getRangeAt(0);
+    if (!r.intersectsNode(stem)) return;
+    const offset = (node, at, fallback) => {
+      if (!stem.contains(node)) return fallback; // selection ran past the stem
+      const before = document.createRange();
+      before.selectNodeContents(stem);
+      before.setEnd(node, at);
+      return before.toString().length;
     };
-    document.getElementById("examModal").classList.add("open");
-    updateTimerDisplay();
-    startTimer();
+    pendingSel = { exam: curExam.key, idx: curExam.idx, start: offset(r.startContainer, r.startOffset, 0), end: offset(r.endContainer, r.endOffset, stem.textContent.length) };
+  });
+  window.highlightSelection = () => {
+    const p = pendingSel;
+    if (!curExam || !p || p.exam !== curExam.key || p.idx !== curExam.idx) {
+      el("hlHint").textContent = "Select words in the question first.";
+      return;
+    }
+    const all = (curExam.highlights = curExam.highlights || {});
+    all[p.idx] = window.RxTools.addRange(all[p.idx], p.start, p.end);
+    pendingSel = null;
+    window.getSelection().removeAllRanges();
+    keepProgress();
     renderExam();
   };
-  function updateTimerDisplay() {
-    const el = document.getElementById("examTimer");
-    if (!el || !curExam) return;
-    const t = Math.max(0, curExam.secs);
-    const h = Math.floor(t / 3600);
-    const m = String(Math.floor((t % 3600) / 60)).padStart(2, "0");
-    const s = String(t % 60).padStart(2, "0");
-    el.textContent = curExam.countdown ? `${String(h).padStart(2, "0")}:${m}:${s}` : `${m}:${s}`;
+  window.clearHighlights = () => {
+    if (!curExam?.highlights) return;
+    delete curExam.highlights[curExam.idx];
+    keepProgress();
+    renderExam();
+  };
+  document.addEventListener("click", e => {
+    const mark = e.target.closest && e.target.closest("#qStem mark.hl");
+    if (!mark || !curExam || !window.getSelection().isCollapsed) return;
+    curExam.highlights[curExam.idx].splice(Number(mark.dataset.hl), 1);
+    keepProgress();
+    renderExam();
+  });
+  // Keep the text selection alive while the Highlight button is pressed.
+  document.addEventListener("pointerdown", e => { if (e.target.id === "hlBtn") e.preventDefault(); });
+
+  window.startExam = function (key) {
+    const meta = findExamByKey(key);
+    if (!meta) return;
+    curExam = {
+      key: meta.key, title: meta.title, tag: meta.tag, grad: meta.grad,
+      questions: window.RxEngine.build(meta), idx: 0, answers: {}, paused: false, secs: 0, finished: false,
+      ...(state.progress[meta.key] || {})
+    };
+    resetCalc();
+    pendingSel = null;
+    document.getElementById("examModal").classList.add("open");
+    startTimer();
+    renderExam();
+    keepClock();
+  };
+  function keepProgress() {
+    if (!curExam || curExam.finished || !(Object.keys(curExam.answers).length || Object.values(curExam.highlights || {}).some(r => r.length))) return;
+    state.progress[curExam.key] = { idx: curExam.idx, answers: curExam.answers, checked: curExam.checked, highlights: curExam.highlights, secs: curExam.secs };
+    saveState();
   }
+  window.addEventListener("pagehide", keepProgress);
   window.closeExam = function () {
+    keepProgress();
     stopTimer();
     curExam = null;
     document.getElementById("examModal").classList.remove("open");
@@ -412,11 +370,18 @@
     stopTimer();
     timerHandle = setInterval(() => {
       if (curExam && !curExam.paused && !curExam.finished) {
-        if (curExam.countdown) curExam.secs = Math.max(0, curExam.secs - 1);
-        else curExam.secs++;
-        updateTimerDisplay();
+        curExam.secs++;
+        keepClock();
       }
     }, 1000);
+  }
+  function keepClock() {
+    const el = document.getElementById("examTimer");
+    if (el && curExam) el.textContent = clock(curExam.secs);
+  }
+  function clock(secs) {
+    const h = Math.floor(secs / 3600), m = String(Math.floor(secs / 60) % 60).padStart(2, "0");
+    return `${h ? h + ":" : ""}${m}:${String(secs % 60).padStart(2, "0")}`;
   }
   function stopTimer() { if (timerHandle) { clearInterval(timerHandle); timerHandle = null; } }
   window.togglePause = function () {
@@ -434,6 +399,8 @@
   };
 
   function renderExam() {
+    const track = curExam.key.startsWith("NAPLEX-") ? "naplex" : curExam.key.startsWith("BS-") ? "bahamas" : "mpje";
+    el("examNote").innerHTML = window.RxNotes.note(track) + (track === "naplex" ? window.RxNotes.note("highlight") : "");
     if (!curExam) return;
     document.getElementById("examHead").className = "modal-head " + curExam.grad;
     document.getElementById("examTag").textContent = curExam.tag;
@@ -441,6 +408,8 @@
     document.getElementById("bookmarkBtn").textContent = state.saved.includes(curExam.key) ? "🔖 Saved" : "🔖";
     const body = document.getElementById("examBody");
     const foot = document.getElementById("examFoot");
+    showTools();
+    el("hlHint").textContent = "";
 
     if (curExam.paused) {
       body.innerHTML = `<div class="pause-overlay"><div style="font-size:2.5rem;">⏸</div><h3 class="mt-2">Exam Paused</h3><p class="muted small mt-2">Timer is frozen and question stem is hidden.</p><button class="btn btn-primary mt-3" onclick="togglePause()">▶ Resume Exam</button></div>`;
@@ -450,7 +419,7 @@
 
     if (curExam.finished) {
       const total = curExam.questions.length;
-      const correct = curExam.questions.filter((q, idx) => gradeQ(q, curExam.answers[idx])).length;
+      const correct = curExam.questions.filter((q, idx) => window.RxEngine.isCorrect(q, curExam.answers[idx])).length;
       const pct = Math.round((correct / total) * 100);
       body.innerHTML = `
         <div class="pause-overlay">
@@ -468,108 +437,41 @@
 
     const q = curExam.questions[curExam.idx];
     const chosen = curExam.answers[curExam.idx];
-    const isNumeric = q.type === "numeric";
-    const hasAns = isNumeric ? !!curExam.submitted[curExam.idx] : chosen !== undefined;
-    const isRight = hasAns && gradeQ(q, chosen);
+    const hasAns = chosen !== undefined && !(q.type === "multi" && !curExam.checked?.[curExam.idx]);
     const letters = ["A", "B", "C", "D", "E"];
 
     const pills = curExam.questions.map((qq, i) => {
       const a = curExam.answers[i];
-      const sub = qq.type === "numeric" ? !!curExam.submitted[i] : a !== undefined;
       const cls = i === curExam.idx ? "cur" : "";
-      const st = !sub ? "" : (gradeQ(qq, a) ? "ok" : "bad");
+      const pending = qq.type === "multi" && !curExam.checked?.[i];
+      const st = a === undefined || pending ? "" : (window.RxEngine.isCorrect(qq, a) ? "ok" : "bad");
       return `<button class="q-pill ${cls} ${st}" onclick="jumpQ(${i})">${i + 1}</button>`;
     }).join("");
-
-    // Visual artifacts: TPN form, Rx card, Renal table
-    let visualHTML = "";
-    if (q.tpnForm) {
-      visualHTML += `
-        <div class="tpn-card">
-          <div class="tpn-title">🧾 ${esc(q.tpnForm.facility)} — TPN Order Form</div>
-          <div class="tpn-grid">
-            <div>
-              <p><strong>Amino Acids:</strong> ${esc(q.tpnForm.aa)}</p>
-              <p><strong>Dextrose:</strong> ${esc(q.tpnForm.dex)}</p>
-              <p><strong>Final Volume:</strong> ${esc(q.tpnForm.finalVol)}</p>
-              <p class="small muted mt-2">${esc(q.tpnForm.additives)}</p>
-            </div>
-            <div>
-              <table class="tpn-table">
-                <thead><tr><th>Electrolyte / Additive</th><th>Amount</th></tr></thead>
-                <tbody>${q.tpnForm.electrolytes.map(([k, v]) => `<tr><td>${esc(k)}</td><td><strong>${esc(v)}</strong></td></tr>`).join("")}</tbody>
-              </table>
-            </div>
-          </div>
-        </div>`;
-    }
-    if (q.rxCard) {
-      visualHTML += `
-        <div class="rx-card">
-          <div class="rx-head"><span>${esc(q.rxCard.clinic)}</span><span>${esc(q.rxCard.patient)}</span></div>
-          <div><span class="rx-symbol">℞</span><strong>${esc(q.rxCard.rx)}</strong></div>
-          <div class="mt-2"><strong>Sig:</strong> ${esc(q.rxCard.sig)}</div>
-          <div class="small muted mt-2">Disp: ${esc(q.rxCard.disp)}</div>
-        </div>`;
-    }
-    if (q.renalTable) {
-      visualHTML += `
-        <div class="mb-2">
-          <div class="small" style="font-weight:800;color:var(--accent);">${esc(q.renalTable.title)}</div>
-          <div class="small muted">${esc(q.renalTable.labs)}</div>
-          <table class="dosing-table">
-            <thead><tr>${q.renalTable.headers.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead>
-            <tbody>${q.renalTable.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody>
-          </table>
-        </div>`;
-    }
-
-    const answerBlock = isNumeric
-      ? `<div class="numeric-wrap">
-          <label class="small" style="font-weight:800;">Answer:</label>
-          <input id="numAnsInput" class="numeric-input" type="text" inputmode="decimal" placeholder="Enter number…" value="${chosen !== undefined ? esc(chosen) : ""}" ${hasAns ? "disabled" : ""} onkeydown="if(event.key==='Enter') submitNumeric()" />
-          ${q.unit ? `<span class="numeric-unit">${esc(q.unit)}</span>` : ""}
-          ${!hasAns ? `<button class="btn btn-primary" onclick="submitNumeric()">Submit Answer</button>` : ""}
-        </div>`
-      : `<div>
-          ${q.opts.map((o, idx) => {
-            let cls = "";
-            if (hasAns) {
-              if (idx === q.a) cls = "correct";
-              else if (idx === chosen && chosen !== q.a) cls = "wrong";
-            }
-            return `<button class="opt-btn ${cls}" ${hasAns ? "disabled" : ""} onclick="pickOpt(${idx})"><span class="opt-letter">${letters[idx] || idx + 1}</span><span>${esc(o)}</span></button>`;
-          }).join("")}
-        </div>`;
-
-    const rationaleBlock = hasAns
-      ? `<div class="rationale-box"><strong>${isRight ? "✅ Correct!" : `❌ Incorrect.${isNumeric ? ` Expected: ${q.numAns} ${q.unit || ""}` : ""}`}</strong> ${esc(q.r)}</div>`
-      : "";
-
-    const promptHTML = `
-      ${visualHTML}
-      <p class="mb-3" style="font-size:1.01rem;font-weight:700;">${esc(q.q)}</p>
-      ${answerBlock}
-      ${rationaleBlock}
-    `;
-
-    const mainContent = q.ehrCase
-      ? `<div class="split-pane">
-          <div class="ehr-panel">
-            <div class="ehr-header">📋 ${esc(q.ehrCase.header)}</div>
-            ${q.ehrCase.sections.map(([label, text]) => `<div class="ehr-sec"><strong>${esc(label)}</strong><span>${esc(text)}</span></div>`).join("")}
-          </div>
-          <div>${promptHTML}</div>
-        </div>`
-      : promptHTML;
 
     body.innerHTML = `
       <div class="q-pills">${pills}</div>
       <div class="flex-between mb-2">
-        <span class="small muted">Question <strong>${curExam.idx + 1}</strong> of ${curExam.questions.length} ${isNumeric ? "• Numeric Entry" : ""}</span>
+        <span class="small muted">Question <strong>${curExam.idx + 1}</strong> of ${curExam.questions.length}</span>
         <span class="cite-tag">${esc(q.cite)}</span>
       </div>
-      ${mainContent}
+      <p id="qStem" class="mb-3" style="font-size:1.02rem;font-weight:700;white-space:pre-line;">${window.RxTools.markHTML(q.q, curExam.highlights?.[curExam.idx], esc)}</p>
+      <div>
+        ${q.type === "num" ? `
+          <form class="num-row" onsubmit="submitNum(event)">
+            <input id="numAns" class="search-input" inputmode="decimal" autocomplete="off" aria-label="Numeric answer" value="${esc(chosen ?? "")}" ${hasAns ? "disabled" : ""}>
+            <span class="muted">${esc(q.unit)}</span>
+            ${hasAns ? "" : `<button class="btn btn-primary" type="submit">Check</button>`}
+          </form>` : q.opts.map((o, idx) => {
+          let cls = "";
+          if (hasAns) {
+            if ([].concat(q.a).includes(idx)) cls = "correct";
+            else if ([].concat(chosen).includes(idx)) cls = "wrong";
+          } else if (q.type === "multi" && [].concat(chosen).includes(idx)) cls = "picked";
+          return `<button class="opt-btn ${cls}" ${hasAns ? "disabled" : ""} onclick="pickOpt(${idx})"><span class="opt-letter">${letters[idx]}</span><span>${esc(o)}</span></button>`;
+        }).join("")}
+        ${q.type === "multi" && !hasAns ? `<p class="small muted">Select all that apply.</p><button class="btn btn-primary" onclick="checkMulti()">Check answers</button>` : ""}
+      </div>
+      ${hasAns ? `<div class="rationale-box"><strong>${window.RxEngine.isCorrect(q, chosen) ? "✅ Correct!" : `❌ Incorrect.${q.type === "num" ? ` Answer: ${q.ans} ${esc(q.unit)}.` : ""}`}</strong> ${esc(q.r)}</div>` : ""}
     `;
 
     const answeredAll = Object.keys(curExam.answers).length === curExam.questions.length;
@@ -586,24 +488,36 @@
   window.jumpQ = i => { if (!curExam) return; curExam.idx = i; renderExam(); };
   window.pickOpt = idx => {
     if (!curExam) return;
-    curExam.answers[curExam.idx] = idx;
+    const i = curExam.idx;
+    if (curExam.questions[i].type === "multi") {
+      const set = new Set(curExam.answers[i] || []);
+      set.has(idx) ? set.delete(idx) : set.add(idx);
+      if (set.size) curExam.answers[i] = [...set]; else delete curExam.answers[i];
+    } else curExam.answers[i] = idx;
+    keepProgress();
     renderExam();
   };
-  window.submitNumeric = () => {
-    if (!curExam) return;
-    const el = document.getElementById("numAnsInput");
-    const val = el ? el.value.trim() : "";
-    if (val === "") return;
-    curExam.answers[curExam.idx] = val;
-    curExam.submitted[curExam.idx] = true;
+  window.checkMulti = () => {
+    if (!curExam || !curExam.answers[curExam.idx]) return;
+    (curExam.checked = curExam.checked || {})[curExam.idx] = true;
+    keepProgress();
+    renderExam();
+  };
+  window.submitNum = e => {
+    e.preventDefault();
+    const v = document.getElementById("numAns").value.trim();
+    if (!curExam || v === "" || Number.isNaN(Number(v.replace(/,/g, "")))) return;
+    curExam.answers[curExam.idx] = v;
+    keepProgress();
     renderExam();
   };
   window.finishExam = () => {
     if (!curExam) return;
     const total = curExam.questions.length;
-    const correct = curExam.questions.filter((q, i) => gradeQ(q, curExam.answers[i])).length;
+    const correct = curExam.questions.filter((q, i) => window.RxEngine.isCorrect(q, curExam.answers[i])).length;
     const pct = Math.round((correct / total) * 100);
     state.completed[curExam.key] = { score: correct, total, pct, date: new Date().toISOString().slice(0, 10) };
+    delete state.progress[curExam.key];
     saveState();
     curExam.finished = true;
     renderExam();
@@ -756,29 +670,9 @@
     document.getElementById("dilO").textContent = v1 > v2 ? "C₁ must be ≥ C₂" : `${v1.toFixed(1)} mL of ${c1}% + ${(v2 - v1).toFixed(1)} mL diluent`;
   };
 
-  // Boot + Detect Webservice API
+  // Boot
   applyTheme();
   renderStories();
   renderHome();
   updateStats();
-  if (location.protocol.startsWith("http")) {
-    fetch("/api/v1/health")
-      .then(r => r.ok ? r.json() : null)
-      .then(h => {
-        if (!h) return;
-        apiOnline = true;
-        const badge = document.getElementById("wsBadge");
-        if (badge) badge.textContent = "🟢 Webservice Live";
-        return fetch("/api/v1/state").then(r => r.ok ? r.json() : null);
-      })
-      .then(remote => {
-        if (remote && remote.completed) {
-          state = Object.assign(structuredClone(defaultState), state, remote);
-          applyTheme();
-          updateStats();
-          renderHome();
-        }
-      })
-      .catch(() => {});
-  }
 })();

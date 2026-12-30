@@ -3,5 +3,6 @@ services:
     name: rx-coach
     runtime: node
     plan: free
-    startCommand: node server.js
-    healthCheckPath: /api/v1/health
+    buildCommand: npm test
+    startCommand: npm start
+    healthCheckPath: /healthz

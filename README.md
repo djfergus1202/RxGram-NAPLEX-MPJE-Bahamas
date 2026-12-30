@@ -1,48 +1,47 @@
-# Rx Coach — Purple Webservice Licensure Suite
+# Rx Coach
 
-Instagram-style, purple-themed **pharmacy licensure webservice** featuring:
+NAPLEX, MPJE and Bahamas pharmacy law exam practice.
 
-- **200 NAPLEX Exams — 220 Questions Each (44,000 generated questions)** across all 6 NABP domains, including:
-  - Numeric entry calculations (IV aminoglycoside volume, PN lipids, osmolarity, Aminosyn protein, IBW PN adjustment, NICU indomethacin, apothecary pints/SG, liquid SG)
-  - Visual **TPN Order Form** (`Ca–Phos sum in mEq/L`)
-  - Visual **Prescription Card** (`mg/kg/day` pediatric suspension)
-  - **Split-Pane EHR Patient Cases** (5-option A–E)
-  - **Labs + Renal Dosing Table** lookups
-- **800 Multi-State MPJE Exams (100 per listed state):** `DC`, `UMPJE`, `CPJE`, `MA`, `GA`, `NM`, `FL`, `IL` (includes FL Statutes Ch. 465 & F.A.C. 64B16-25 through 64B16-32)
-- **100 Bahamas Pharmacy Act Exams** (*Chapter 227, LRO 1/2017*, Parts I–XIII & Schedules)
-- **📚 Master Concepts Outline (`concepts.html`):** 12-section clinical integration packet (*Molecule → Receptor → Pathophys → Symptoms → Diagnosis → SOAP → Treatment → Monitoring → Follow-Up*), including complete **HBV & HCV** diagnostic/DAA tables
-- **🎙️ Voice Coach + SM-2 Spaced Repetition** & **🧮 Calculation Memory Tricks + Live Solvers**
+| Track | Exams | Questions per exam |
+|---|---|---|
+| NAPLEX | 200 | 220 |
+| MPJE (DC, UMPJE, CPJE, MA, GA, NM, FL, IL) | 100 each | 100 |
+| Bahamas Pharmacy Act, Ch. 227 | 100 | 10 |
 
-## Quick Start (Webservice Mode)
+Exams are assembled from shared banks and seeded generators, so questions recur across exams.
+Each MPJE exam takes up to 50 state items and fills the rest from federal law; some jurisdictions have far fewer than 50.
+Florida fill-ins are built from F.A.C. 64B16-25 to -32. Other imported items come from the PharmacyNAPLEXandLaw suite.
 
-Zero npm dependencies (Node.js ≥ 18):
+## Layout
+- `server.js`, `server/` — web service and API
+- `public/data/` — question banks; `public/js/` — calculation generators, exam engine, UI
+- `tests/` — builds every exam and checks counts, duplicates and answer keys
 
-```bash
-npm start
-# or
-node server.js
-```
+## Run
+    npm start      # http://localhost:3000
+    npm test
 
-Open `http://localhost:3000` (and `http://localhost:3000/concepts.html`).
+API: `GET /healthz`, `/api/tracks`, `/api/exams/{naplex|mpje|bahamas}` (`?state=FL`), `/api/exams/{key}`.
 
-Static hosting (e.g., GitHub Pages) also works out of the box with automatic `localStorage` fallback.
+## Deploy
+`index.html` still works as a static site. To get the API, create a Render **web service** from `render.yaml`
+(Render cannot convert an existing static site into a web service).
 
-## REST API Endpoints
+## Disclaimer
+Independent study prototype, not affiliated with NABP, any board of pharmacy, PSI or The Bahamas Pharmacy Council.
+Questions have not been reviewed by a licensed pharmacist. Verify against current law and guidelines.
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| `GET` | `/api/v1/health` | Service status & exam counts |
-| `GET` | `/api/v1/catalog` | Track metadata (NAPLEX, MPJE states, Bahamas parts) |
-| `GET` | `/api/v1/exams/:key` | Returns assembled exam (`NAPLEX-1` = 220 Qs, `MPJE-FL-1`, `BS-1`) |
-| `GET` / `POST` | `/api/v1/state` | Persists study progress in `data/db.json` |
-| `POST` | `/api/v1/grade` | Grades MCQ or numeric entry answers with rounding tolerance |
-| `GET` | `/api/v1/voice/cards` | Voice Coach SM-2 cards |
-| `POST` | `/api/v1/voice/analyze` | Keyword analysis for spoken/typed answers |
+## Chats, calls and the tutor bot
 
-## Docker / Render
+Run as a web service (`npm start`; see `render.yaml`). On a static host only the tutor bot and dial pad work.
 
-- `Dockerfile` (`node:20-alpine`, exposes `3000`)
-- `render.yaml` configured with `/api/v1/health` health check
+- Private chats hold two people: whoever first opens the invite link. Messages are not stored on the server; ones sent while the other person is offline wait in memory and are lost if the server restarts.
+- Calls are direct browser-to-browser (WebRTC) with a public STUN server. Set `TURN_URL`, `TURN_USER` and `TURN_PASS` if calls fail on strict networks.
+- Recording needs the other person's permission and saves a file on the recorder's device.
+- Call alerts: each person taps **Turn on call alerts**, then opens the chat once. Alerts are standard web notifications, not a full-screen ringing call, and the caller must stay on the line while you open the app (60 seconds). On iPhone and iPad, add the site to the Home Screen first and join chats from inside that app.
+- The dial pad opens the device's own phone dialer.
+- The tutor bot is rule-based, using the question bank; it is not an AI model.
 
----
-*Independent educational study prototype — not affiliated with NABP®, any State Board of Pharmacy, PSI Services LLC, or The Bahamas Pharmacy Council.*
+## Disclaimers
+
+Every feature shows its own disclaimer. The wording is in `public/js/disclaimers.js`.
