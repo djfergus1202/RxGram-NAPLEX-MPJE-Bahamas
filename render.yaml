@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: rx-coach
+    runtime: node
+    plan: free
+    startCommand: node server.js
+    healthCheckPath: /api/v1/health

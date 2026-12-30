@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RxGram — NAPLEX (200) • MPJE (8×100) • Bahamas Pharmacy (100)</title>
+  <title>Rx Coach — NAPLEX (200×220 Qs) • MPJE (8×100) • Bahamas Pharmacy (100)</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -11,13 +11,14 @@
     <div class="topbar-inner">
       <div class="brand" onclick="switchView('home')">
         <span class="brand-badge">Rx</span>
-        <span>rxgram.exams</span>
+        <span>rx.coach</span>
       </div>
       <div class="search-wrap">
         <span class="search-icon">🔍</span>
         <input id="globalSearch" class="search-input" type="text" placeholder="Search exams, states, drugs, Ch. 227…" oninput="onGlobalSearch(this.value)" />
       </div>
       <div class="topbar-actions">
+        <span class="webservice-pill" id="wsBadge" title="Backend mode">Offline</span>
         <span class="pill-stat" title="Study streak">🔥 <span id="streakStat">1</span></span>
         <span class="pill-stat" title="Completed exams">✅ <span id="doneStat">0</span>/1100</span>
         <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Toggle dark mode">🌙</button>
@@ -28,10 +29,10 @@
   <main class="container">
     <!-- Profile Header -->
     <section class="profile-bar">
-      <div class="avatar-ring"><div class="avatar-inner">💊</div></div>
+      <div class="avatar-ring"><div class="avatar-inner">💜</div></div>
       <div class="profile-info">
-        <h1>RxGram Licensure Suite <span class="verified-dot" title="1,100 Exams Built">✓</span></h1>
-        <p class="profile-bio">Instagram-style exam platform: <strong>200 NAPLEX</strong> • <strong>100 MPJEs per listed state</strong> (DC, UMPJE, CPJE, MA, GA, NM, FL, IL) • <strong>100 Bahamas Ch. 227</strong></p>
+        <h1>Rx Coach Licensure Webservice <span class="verified-dot" title="1,100 Exams Built">✓</span></h1>
+        <p class="profile-bio">Purple webservice edition: <strong>200 NAPLEX (220 Qs each)</strong> • <strong>100 MPJEs per listed state</strong> (DC, UMPJE, CPJE, MA, GA, NM, FL, IL) • <strong>100 Bahamas Ch. 227</strong></p>
         <div class="profile-stats">
           <span><strong>1,100</strong> Exams</span>
           <span><strong id="statNaplexDone">0</strong>/200 NAPLEX</span>
@@ -48,9 +49,10 @@
     <!-- Segmented IG Tabs -->
     <nav class="ig-tabs" role="tablist">
       <button class="ig-tab active" data-view="home" onclick="switchView('home')">▦ Feed</button>
-      <button class="ig-tab" data-view="naplex" onclick="switchView('naplex')">💊 NAPLEX (200)</button>
+      <button class="ig-tab" data-view="naplex" onclick="switchView('naplex')">💊 NAPLEX (200×220)</button>
       <button class="ig-tab" data-view="mpje" onclick="switchView('mpje')">⚖️ MPJE (8×100)</button>
       <button class="ig-tab" data-view="bahamas" onclick="switchView('bahamas')">🇧🇸 Bahamas (100)</button>
+      <a class="ig-tab" href="concepts.html" style="text-decoration:none;">📚 Concepts</a>
       <button class="ig-tab" data-view="saved" onclick="switchView('saved')">🔖 Saved</button>
       <button class="ig-tab" data-view="voice" onclick="switchView('voice')">🎙️ Voice + SM-2</button>
       <button class="ig-tab" data-view="calc" onclick="switchView('calc')">🧮 Calcs</button>
@@ -71,8 +73,8 @@
       <div class="panel">
         <div class="panel-header">
           <div>
-            <h2 class="panel-title">💊 200 NAPLEX Exams</h2>
-            <p class="panel-sub">Clinical &amp; calculations exams across all 6 NABP blueprint domains (10 questions per sprint exam, pause/resume anytime).</p>
+            <h2 class="panel-title">💊 200 NAPLEX Exams (220 Questions Each)</h2>
+            <p class="panel-sub">Full-length 220-question exams with numeric calculations, split-pane EHR charts, TPN order forms, Rx cards, renal dosing tables &amp; 5-option MCQs (6-hour timer, pause/resume anytime).</p>
           </div>
           <span class="pill-stat">Completed: <strong id="naplexDoneBadge">0/200</strong></span>
         </div>
@@ -191,6 +193,7 @@
   <script src="data-naplex-bank.js"></script>
   <script src="data-mpje-states.js"></script>
   <script src="data-extras.js"></script>
+  <script src="data-generator.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

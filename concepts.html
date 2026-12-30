@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rx Coach — Master Concepts Outline (NAPLEX 2025/2026)</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .concepts-hero {
+      background: var(--ig-grad); color: #fff; border-radius: 18px;
+      padding: 26px 24px; margin-bottom: 18px; box-shadow: var(--shadow);
+    }
+    .concepts-hero h1 { font-size: 1.6rem; font-weight: 900; letter-spacing: -0.02em; }
+    .concepts-hero p { opacity: 0.94; font-size: 0.92rem; margin-top: 6px; }
+    .flow-strip {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; font-size: 0.74rem; font-weight: 800;
+    }
+    .flow-pill {
+      background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3);
+      padding: 4px 10px; border-radius: 999px;
+    }
+    .sec-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px 20px; margin-bottom: 16px; box-shadow: var(--shadow);
+    }
+    .sec-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      border-bottom: 2px solid var(--surface-2); padding-bottom: 10px; margin-bottom: 12px;
+    }
+    .sec-head h2 { font-size: 1.18rem; font-weight: 900; color: var(--accent); }
+    .sec-badge {
+      background: var(--surface-2); color: var(--accent); font-size: 0.7rem; font-weight: 800;
+      padding: 3px 9px; border-radius: 999px; text-transform: uppercase;
+    }
+    details.topic {
+      border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px;
+      background: var(--bg); overflow: hidden;
+    }
+    details.topic summary {
+      cursor: pointer; padding: 11px 14px; font-weight: 800; font-size: 0.92rem;
+      list-style: none; display: flex; justify-content: space-between; align-items: center;
+      background: var(--surface);
+    }
+    details.topic summary::-webkit-details-marker { display: none; }
+    details.topic summary::after { content: "＋"; color: var(--accent); font-weight: 900; }
+    details.topic[open] summary::after { content: "－"; }
+    .topic-body { padding: 12px 14px; font-size: 0.86rem; line-height: 1.55; }
+    .soap-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px; margin-top: 8px;
+    }
+    .soap-box {
+      background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent);
+      border-radius: 9px; padding: 9px 11px;
+    }
+    .soap-box strong { color: var(--accent); font-size: 0.76rem; text-transform: uppercase; display: block; margin-bottom: 2px; }
+    .outline-tbl { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.8rem; }
+    .outline-tbl th, .outline-tbl td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
+    .outline-tbl th { background: var(--accent); color: #fff; font-weight: 800; }
+    .outline-tbl tr:nth-child(even) td { background: var(--surface); }
+    .pearl {
+      margin-top: 8px; background: var(--surface-2); border-left: 4px solid #9333ea;
+      border-radius: 8px; padding: 8px 11px; font-size: 0.82rem;
+    }
+    .jump-bar { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; }
+    .jump-bar a { text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="location.href='index.html'">
+        <span class="brand-badge">Rx</span>
+        <span>rx.coach</span>
+      </div>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input id="cSearch" class="search-input" type="text" placeholder="Filter concepts, drugs, HBV, DKA, toxidromes…" oninput="filterConcepts(this.value)" />
+      </div>
+      <div class="topbar-actions">
+        <a class="btn btn-soft" href="index.html" style="text-decoration:none;">← Back to Exams</a>
+        <button class="icon-btn" id="cThemeBtn" onclick="toggleCTheme()" title="Toggle dark mode">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="concepts-hero">
+      <h1>📚 NAPLEX Clinical Integration Concepts Outline</h1>
+      <p>Master packet condensed into 12 interactive purple-themed systems — complete with Hepatitis B &amp; C diagnostic tables, SOAP frameworks, toxidromes, acid-base compensation, and high-yield calculations.</p>
+      <div class="flow-strip">
+        <span class="flow-pill">1. Molecule</span>
+        <span class="flow-pill">2. Receptor</span>
+        <span class="flow-pill">3. Pathophys</span>
+        <span class="flow-pill">4. Symptoms</span>
+        <span class="flow-pill">5. Diagnosis</span>
+        <span class="flow-pill">6. SOAP</span>
+        <span class="flow-pill">7. Treatment</span>
+        <span class="flow-pill">8. Monitoring</span>
+        <span class="flow-pill">9. Follow-Up</span>
+      </div>
+    </section>
+
+    <div class="jump-bar">
+      <a class="chip" href="#cardio">❤️ Cardio</a>
+      <a class="chip" href="#id">🦠 Infectious / HBV &amp; HCV</a>
+      <a class="chip" href="#endo">🍬 Endocrine / DKA</a>
+      <a class="chip" href="#renal">🫘 Renal / AKI / K⁺</a>
+      <a class="chip" href="#neuro">🧠 Neurology</a>
+      <a class="chip" href="#psych">💭 Psychiatry</a>
+      <a class="chip" href="#rheum">🦴 Rheumatology</a>
+      <a class="chip" href="#heme">🩸 Hematology</a>
+      <a class="chip" href="#onc">🎗️ Onc Support</a>
+      <a class="chip" href="#tox">☠️ Toxicology</a>
+      <a class="chip" href="#ab">⚗️ Acid-Base</a>
+      <a class="chip" href="#calc">🧮 Calculations</a>
+    </div>
+
+    <!-- 1. CARDIOVASCULAR -->
+    <section class="sec-card" id="cardio">
+      <div class="sec-head"><h2>1. Cardiovascular</h2><span class="sec-badge">HTN • HFrEF • AFib • VTE</span></div>
+      <details class="topic" open>
+        <summary>Hypertension &amp; Hypertensive Emergency</summary>
+        <div class="topic-body">
+          <p><strong>Classification (ACC/AHA):</strong> Normal &lt;120/80 • Elevated 120–129/&lt;80 • Stage 1: 130–139/80–89 • Stage 2: ≥140/90 • Crisis: &gt;180/120 (Emergency = acute target-organ damage).</p>
+          <div class="soap-grid">
+            <div class="soap-box"><strong>1st-Line Agents</strong>Thiazide (chlorthalidone), ACEi/ARB, DHP-CCB (amlodipine). Black patients w/o CKD/HF: CCB or thiazide first.</div>
+            <div class="soap-box"><strong>Special Populations</strong>Pregnancy: Labetalol, nifedipine ER, methyldopa (NO ACEi/ARB/aliskiren). Resistant HTN 4th drug: Spironolactone (PATHWAY-2).</div>
+            <div class="soap-box"><strong>HTN Emergency</strong>Lower BP by 10–20% in hour 1 (max 25% in 24h) using IV nicardipine, clevidipine, or labetalol.</div>
+          </div>
+          <div class="pearl"><strong>Monitoring:</strong> BMP (SCr, K⁺) 2–4 weeks after starting ACEi/ARB/diuretic. Stop ACEi/ARB if SCr rises &gt;30% or K⁺ &gt;5.5 mEq/L.</div>
+        </div>
+      </details>
+      <details class="topic">
+        <summary>HFrEF — 4 Mortality-Reducing Pillars (GDMT)</summary>
+        <div class="topic-body">
+          <table class="outline-tbl">
+            <thead><tr><th>Pillar</th><th>Preferred Agents</th><th>Key Pearls / Contraindications</th></tr></thead>
+            <tbody>
+              <tr><td>ARNI / ACEi / ARB</td><td>Sacubitril/valsartan (Entresto)</td><td><strong>36-hr washout</strong> switching from ACEi → ARNI (angioedema risk).</td></tr>
+              <tr><td>Evidence-based β-Blocker</td><td>Carvedilol, Metoprolol succinate, Bisoprolol</td><td>Start only when euvolemic/stable. Never start acutely in decompensated shock.</td></tr>
+              <tr><td>MRA</td><td>Spironolactone, Eplerenone</td><td>Check baseline &amp; follow-up K⁺ (&lt;5.0) and eGFR (&gt;30). Eplerenone avoids gynecomastia.</td></tr>
+              <tr><td>SGLT2i</td><td>Dapagliflozin, Empagliflozin</td><td>Benefits regardless of diabetes status. Watch for GTIs &amp; euglycemic DKA.</td></tr>
+            </tbody>
+          </table>
+          <div class="pearl"><strong>Loop Equivalents:</strong> Furosemide 40 mg PO = Bumetanide 1 mg = Torsemide 20 mg. <strong>Avoid in HFrEF:</strong> NSAIDs, non-DHP CCBs (verapamil/diltiazem), TZDs, saxagliptin/alogliptin.</div>
+        </div>
+      </details>
+      <details class="topic">
+        <summary>Atrial Fibrillation (CHA₂DS₂-VASc) &amp; Anticoagulation / HIT</summary>
+        <div class="topic-body">
+          <p><strong>CHA₂DS₂-VASc:</strong> CHF (+1), HTN (+1), Age ≥75 (+2), DM (+1), Stroke/TIA (+2), Vascular (+1), Age 65–74 (+1), Sex female (+1). Anticoagulate if ≥2 (M) or ≥3 (F).</p>
+          <p><strong>DOAC Renal/Dose Rules:</strong> Apixaban 2.5 mg BID if ≥2 of (Age ≥80, Wt ≤60 kg, SCr ≥1.5). Rivaroxaban 15/20 mg <em>with evening meal</em>. Edoxaban avoided if CrCl &gt;95 mL/min. Dabigatran reversed by <strong>idarucizumab</strong>; FXa inhibitors by <strong>andexanet alfa</strong> or 4F-PCC.</p>
+          <p><strong>UFH Dosing:</strong> VTE 80 U/kg bolus, 18 U/kg/hr • ACS 60 U/kg, 12 U/kg/hr. Enoxaparin VTE if CrCl &lt;30: 1 mg/kg q24h. Suspected <strong>HIT</strong> (Plt ↓ &gt;50% days 5–14): STOP all heparin, start argatroban/bivalirudin/fondaparinux.</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- 2. INFECTIOUS DISEASE -->
+    <section class="sec-card" id="id">
+      <div class="sec-head"><h2>2. Infectious Disease (incl. HBV &amp; HCV Mastery)</h2><span class="sec-badge">CAP • CDI • HBV • HCV • HIV</span></div>
+      <details class="topic" open>
+        <summary>CAP, HAP/VAP &amp; C. difficile Infection (CDI)</summary>
+        <div class="topic-body">
+          <p><strong>CAP Outpatient Healthy:</strong> Amoxicillin 1 g TID OR Doxycycline 100 mg BID (× 5–7d). With comorbidities: β-lactam + macrolide/doxy OR respiratory fluoroquinolone.</p>
+          <p><strong>HAP/VAP Anti-Pseudomonal:</strong> Cefepime 2 g IV q8h, Pip/Tazo 4.5 g IV q6h, or Meropenem 1 g IV q8h (± vanco/linezolid if MRSA risk).</p>
+          <p><strong>CDI (IDSA):</strong> Initial non-severe/severe: <strong>Fidaxomicin 200 mg BID × 10d</strong> (preferred) or PO vancomycin 125 mg QID. Fulminant: PO/NG vancomycin 500 mg QID + IV metronidazole 500 mg q8h (± enema).</p>
+        </div>
+      </details>
+      <details class="topic" open>
+        <summary>Hepatitis B (HBV) — Serologies, Patterns, Antivirals &amp; Reactivation</summary>
+        <div class="topic-body">
+          <table class="outline-tbl">
+            <thead><tr><th>Clinical Pattern</th><th>HBsAg</th><th>Anti-HBs</th><th>Anti-HBc</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td>Susceptible</td><td>−</td><td>−</td><td>−</td><td>Recommend HBV vaccination series</td></tr>
+              <tr><td>Immune (Vaccination)</td><td>−</td><td>+</td><td>−</td><td>Surface antibody alone = vaccine</td></tr>
+              <tr><td>Immune (Past Infection)</td><td>−</td><td>+</td><td>+ (IgG)</td><td>Monitor for reactivation on rituximab/chemo</td></tr>
+              <tr><td>Acute Infection</td><td>+</td><td>−</td><td>+ (IgM)</td><td>Supportive care in most adults</td></tr>
+              <tr><td>Chronic Infection</td><td>+</td><td>−</td><td>+ (IgG)</td><td>Assess HBeAg, HBV DNA, ALT, fibrosis</td></tr>
+            </tbody>
+          </table>
+          <div class="pearl"><strong>Preferred 1st-Line Antivirals (High Barrier to Resistance):</strong> Entecavir, Tenofovir DF (TDF), Tenofovir alafenamide (TAF — safer renal/bone). <strong>Mandatory Screening:</strong> Screen ALL patients (HBsAg, anti-HBc, anti-HBs) before <strong>rituximab</strong>, anti-CD20 mAbs, or cytotoxic chemotherapy to prevent fatal HBV reactivation.</div>
+        </div>
+      </details>
+      <details class="topic" open>
+        <summary>Hepatitis C (HCV) — Diagnostics, Staging (FIB-4 / APRI / FibroScan) &amp; DAAs</summary>
+        <div class="topic-body">
+          <p><strong>Diagnostic Algorithm:</strong> Screen with HCV Antibody (anti-HCV) → Confirm active infection with reflex <strong>HCV RNA (PCR)</strong>. Stage fibrosis non-invasively with <strong>FIB-4</strong>, <strong>APRI</strong>, or <strong>FibroScan</strong> (transient elastography) before starting therapy.</p>
+          <table class="outline-tbl">
+            <thead><tr><th>Pan-Genotypic DAA</th><th>Duration (TN, no cirrhosis)</th><th>Key Pearls / Renal / Cirrhosis</th></tr></thead>
+            <tbody>
+              <tr><td>Glecaprevir / Pibrentasvir (Mavyret)</td><td>8 weeks</td><td><strong>Safe in severe CKD/ESRD.</strong> Contraindicated in decompensated cirrhosis (Child-Pugh B/C). Take with food.</td></tr>
+              <tr><td>Sofosbuvir / Velpatasvir (Epclusa)</td><td>12 weeks</td><td>Safe in decompensated cirrhosis (+ ribavirin). Avoid PPIs / separate H2RA. Check DDI with amiodarone (bradycardia).</td></tr>
+            </tbody>
+          </table>
+          <div class="pearl"><strong>Cure Definition:</strong> <strong>SVR12</strong> = undetectable HCV RNA 12 weeks after completing therapy. Re-check HBV co-infection (reactivation warning on all DAAs).</div>
+        </div>
+      </details>
+      <details class="topic">
+        <summary>HIV, PrEP, PEP &amp; Opportunistic Infection Prophylaxis</summary>
+        <div class="topic-body">
+          <p><strong>Screens:</strong> Abacavir → <strong>HLA-B*5701</strong>. <strong>PrEP:</strong> Truvada (TDF/FTC), Descovy (TAF/FTC — NOT for receptive vaginal sex), Apretude (cabotegravir LA). <strong>PEP:</strong> Start within <strong>72 hrs × 28 days</strong>.</p>
+          <p><strong>OI Cutoffs:</strong> CD4 &lt;200 → PCP (TMP/SMX DS). CD4 &lt;100 (+IgG+) → Toxoplasmosis (TMP/SMX). CD4 &lt;50 → MAC (azithromycin 1200 mg weekly if not on ART).</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- 3. ENDOCRINE -->
+    <section class="sec-card" id="endo">
+      <div class="sec-head"><h2>3. Endocrine &amp; Diabetes (incl. DKA)</h2><span class="sec-badge">Ominous Octet • Insulin Rules • DKA</span></div>
+      <details class="topic" open>
+        <summary>T2DM Diagnosis, Ominous Octet &amp; High-Yield Drugs</summary>
+        <div class="topic-body">
+          <p><strong>ADA Diagnosis:</strong> A1C ≥6.5%, FPG ≥126 mg/dL, 2-hr OGTT ≥200 mg/dL, or random ≥200 with symptoms.</p>
+          <p><strong>First-Line / Cardiorenal:</strong> Metformin (max 2000 mg/d; hold eGFR &lt;30; monitor B12). Add <strong>SGLT2i</strong> for HF/CKD (watch euglycemic DKA, GTIs) and/or <strong>GLP-1 RA</strong> for ASCVD/weight loss (BBW: MTC/MEN2).</p>
+          <p><strong>Insulin Math:</strong> Correction Factor (1800 Rule for rapid; 1500 regular) = 1800 ÷ TDD. Carb Ratio (450–500 Rule) = 500 ÷ TDD.</p>
+        </div>
+      </details>
+      <details class="topic">
+        <summary>DKA vs. HHS &amp; Electrolyte Safety</summary>
+        <div class="topic-body">
+          <p><strong>DKA Criteria:</strong> Glucose &gt;250, pH &lt;7.30, HCO₃⁻ &lt;18, Anion Gap &gt;12, positive ketones. HHS: Glucose &gt;600, osmolality &gt;320, minimal ketosis.</p>
+          <div class="pearl"><strong>Critical K⁺ Rule:</strong> Fluids (NS) first! <strong>Hold insulin if K⁺ &lt;3.3 mEq/L</strong> and replete K⁺ first (20–40 mEq/hr). Add dextrose (D5½NS) when BG hits 200–250 to keep closing the anion gap.</div>
+        </div>
+      </details>
+    </section>
+
+    <!-- 4. RENAL -->
+    <section class="sec-card" id="renal">
+      <div class="sec-head"><h2>4. Renal — AKI &amp; Hyperkalemia</h2><span class="sec-badge">KDIGO • FeNa • Emergency K⁺</span></div>
+      <details class="topic" open>
+        <summary>AKI Classification (Prerenal vs. Intrinsic vs. Postrenal)</summary>
+        <div class="topic-body">
+          <p><strong>KDIGO Stage 1:</strong> SCr ↑ ≥0.3 mg/dL in 48h OR 1.5–1.9× baseline. <strong>Prerenal:</strong> FeNa &lt;1%, FeUrea &lt;35% (preferred on diuretics), BUN:SCr &gt;20:1. <strong>Intrinsic (ATN):</strong> FeNa &gt;2%, muddy brown granular casts.</p>
+        </div>
+      </details>
+      <details class="topic">
+        <summary>Acute Hyperkalemia Management Sequence</summary>
+        <div class="topic-body">
+          <p><strong>1. Stabilize Membrane (1–3 min, ECG changes):</strong> IV Calcium gluconate. <strong>2. Shift Intracellular (15–30 min):</strong> Regular insulin 10 U IV + D50W, inhaled albuterol (± bicarb if acidotic). <strong>3. Eliminate K⁺:</strong> Loop diuretic, patiromer / sodium zirconium cyclosilicate (Lokelma), or hemodialysis.</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- 5. NEUROLOGY -->
+    <section class="sec-card" id="neuro">
+      <div class="sec-head"><h2>5. Neurology</h2><span class="sec-badge">Epilepsy • Stroke • Parkinson's • Migraine</span></div>
+      <details class="topic" open>
+        <summary>Epilepsy, AEDs, Status Epilepticus &amp; Stroke</summary>
+        <div class="topic-body">
+          <p><strong>AED Highlights:</strong> Absence → Ethosuximide. Pregnancy-safe → Levetiracetam / Lamotrigine (avoid valproate!). Carbamazepine/Phenytoin → <strong>HLA-B*1502</strong> in Asian ancestry (SJS/TEN). Lamotrigine → slow titration (valproate doubles levels).</p>
+          <p><strong>Status Epilepticus:</strong> 0–5 min stabilize → 5–20 min IV lorazepam (or IM midazolam) → 20–40 min fosphenytoin, valproate, or levetiracetam.</p>
+          <p><strong>Ischemic Stroke:</strong> Alteplase 0.9 mg/kg (max 90 mg) within <strong>4.5 hr</strong> if BP &lt;185/110 (hold ASA × 24h). SAH: <strong>Nimodipine PO/NG only</strong> (BBW: fatal if given IV).</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- 6. PSYCHIATRY -->
+    <section class="sec-card" id="psych">
+      <div class="sec-head"><h2>6. Psychiatry</h2><span class="sec-badge">MDD • Bipolar • Clozapine • SUD</span></div>
+      <details class="topic" open>
+        <summary>Depression, Bipolar/Lithium, Schizophrenia &amp; Alcohol Withdrawal</summary>
+        <div class="topic-body">
+          <p><strong>MDD:</strong> SSRIs 1st-line (4–6 wk trial). Avoid bupropion in seizures/eating disorders. Washout: 2 wks MAOi ↔ SSRI (<strong>5 wks</strong> after fluoxetine).</p>
+          <p><strong>Lithium:</strong> Target 0.6–1.2 mEq/L. Toxicity ↑ with NSAIDs, ACEi/ARBs, thiazides, dehydration. Monitor TSH &amp; SCr q6–12 mo; dialysis if &gt;4.0 mEq/L or severe neuro symptoms.</p>
+          <p><strong>Clozapine REMS:</strong> Mandatory <strong>ANC</strong> monitoring for agranulocytosis (also myocarditis, seizures, constipation).</p>
+          <p><strong>Alcohol Withdrawal:</strong> Symptom-triggered benzodiazepines (diazepam/lorazepam) + <strong>IV Thiamine 100 mg BEFORE dextrose</strong> to prevent Wernicke encephalopathy.</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- 7. RHEUMATOLOGY -->
+    <section class="sec-card" id="rheum">
+      <div class="sec-head"><h2>7. Rheumatology</h2><span class="sec-badge">RA • Gout • Osteoporosis</span></div>
+      <details class="topic" open>
+        <summary>DMARDs, Gout &amp; Bisphosphonates</summary>
+        <div class="topic-body">
+          <p><strong>RA:</strong> Methotrexate <strong>ONCE WEEKLY</strong> + daily folic acid 1 mg. Screen TB/HepB before TNF-α inhibitors.</p>
+          <p><strong>Gout:</strong> Acute = NSAID, colchicine, or steroid. Chronic = Allopurinol (screen <strong>HLA-B*5801</strong>); goal uric acid &lt;6 mg/dL (&lt;5 if tophi).</p>
+          <p><strong>Osteoporosis:</strong> Oral bisphosphonates (alendronate) on empty stomach, plain water, upright ≥30 min (60 min ibandronate).</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- 8. HEMATOLOGY -->
+    <section class="sec-card" id="heme">
+      <div class="sec-head"><h2>8. Hematology</h2><span class="sec-badge">Anemias • Sickle Cell</span></div>
+      <details class="topic" open>
+        <summary>IDA vs. B12 vs. Folate &amp; Sickle Cell</summary>
+        <div class="topic-body">
+          <p><strong>Microcytic (MCV &lt;80):</strong> IDA (↓ ferritin, ↑ TIBC). Oral ferrous sulfate 325 mg (65 mg elemental Fe) every other day w/ vit C improves absorption.</p>
+          <p><strong>Macrocytic (MCV &gt;100):</strong> B12 = ↑ MMA + ↑ homocysteine + neurologic deficits. Folate = normal MMA, ↑ homocysteine. <strong>Sickle Cell:</strong> Hydroxyurea increases HbF to cut crises.</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- 9. ONCOLOGY SUPPORTIVE CARE -->
+    <section class="sec-card" id="onc">
+      <div class="sec-head"><h2>9. Oncology Supportive Care</h2><span class="sec-badge">CINV • NF • TLS • Extravasation</span></div>
+      <details class="topic" open>
+        <summary>Neutropenic Fever, TLS &amp; Antiemetics</summary>
+        <div class="topic-body">
+          <p><strong>Neutropenic Fever (ANC &lt;500 + T ≥38.3°C):</strong> Immediate anti-pseudomonal β-lactam (<strong>cefepime</strong>, pip/tazo, meropenem).</p>
+          <p><strong>Tumor Lysis Syndrome (TLS):</strong> ↑ K⁺, ↑ PO₄, ↑ Uric Acid, <strong>↓ Ca²⁺</strong>. Treat with IV fluids + allopurinol (prophylaxis) or <strong>rasburicase</strong> (CONTRAINDICATED in G6PD deficiency!).</p>
+          <p><strong>High Emetic Risk CINV:</strong> 4-drug regimen = NK1-RA + 5HT3-RA + Dexamethasone + Olanzapine. <strong>Extravasation:</strong> Dexrazoxane for anthracyclines; hyaluronidase for vinca alkaloids.</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- 10. TOXICOLOGY -->
+    <section class="sec-card" id="tox">
+      <div class="sec-head"><h2>10. Toxicology &amp; 6 Classic Toxidromes</h2><span class="sec-badge">Antidotes • Toxidromes</span></div>
+      <details class="topic" open>
+        <summary>High-Yield Antidotes &amp; Toxidrome Differentiators</summary>
+        <div class="topic-body">
+          <table class="outline-tbl">
+            <thead><tr><th>Toxin</th><th>Antidote</th><th>Toxin</th><th>Antidote</th></tr></thead>
+            <tbody>
+              <tr><td>Acetaminophen</td><td>N-acetylcysteine (NAC)</td><td>Beta-blocker</td><td>Glucagon IV</td></tr>
+              <tr><td>Opioids</td><td>Naloxone</td><td>Cyanide</td><td>Hydroxocobalamin</td></tr>
+              <tr><td>Benzodiazepines</td><td>Flumazenil (CI chronic/TCA)</td><td>Methanol / EG</td><td>Fomepizole</td></tr>
+              <tr><td>Organophosphates</td><td>Atropine + Pralidoxime</td><td>Dabigatran</td><td>Idarucizumab</td></tr>
+            </tbody>
+          </table>
+          <div class="pearl"><strong>Skin Clue:</strong> Both Anticholinergic &amp; Sympathomimetic cause tachycardia + dilated pupils — <strong>dry skin = anticholinergic</strong> ("dry as a bone"), <strong>diaphoretic skin = sympathomimetic</strong>.</div>
+        </div>
+      </details>
+    </section>
+
+    <!-- 11. ACID-BASE -->
+    <section class="sec-card" id="ab">
+      <div class="sec-head"><h2>11. Acid-Base Integration</h2><span class="sec-badge">AG • MUDPILES • Winter's</span></div>
+      <details class="topic" open>
+        <summary>Anion Gap, MUDPILES, HARDUPS &amp; Winter's Formula</summary>
+        <div class="topic-body">
+          <p><strong>Anion Gap:</strong> Na − (Cl + HCO₃⁻). Normal 8–12 mEq/L. <strong>Corrected AG:</strong> AG + 2.5 × (4 − albumin).</p>
+          <p><strong>High AG (MUDPILES):</strong> Methanol, Uremia, DKA, Propylene glycol, Iron/INH, Lactic acidosis, Ethylene glycol, Salicylates.</p>
+          <p><strong>Non-AG (HARDUPS):</strong> Hyperalimentation, Acetazolamide, RTA, Diarrhea, Ureteral diversion, Pancreatic fistula, Saline.</p>
+          <p><strong>Winter's Formula (Metabolic Acidosis):</strong> Expected PaCO₂ = (1.5 × HCO₃⁻) + 8 ± 2.</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- 12. CLINICAL CALCULATIONS -->
+    <section class="sec-card" id="calc">
+      <div class="sec-head"><h2>12. Clinical &amp; Compounding Calculations</h2><span class="sec-badge">Formulas • Shortcuts</span></div>
+      <details class="topic" open>
+        <summary>Essential NAPLEX Formulas Cheat Sheet</summary>
+        <div class="topic-body">
+          <table class="outline-tbl">
+            <thead><tr><th>Formula</th><th>Equation / Shortcut</th></tr></thead>
+            <tbody>
+              <tr><td>IBW (kg)</td><td>M: 50 + 2.3(in &gt; 60) • F: 45.5 + 2.3(in &gt; 60)</td></tr>
+              <tr><td>AdjBW (kg)</td><td>IBW + 0.4 × (TBW − IBW)</td></tr>
+              <tr><td>Cockcroft-Gault CrCl</td><td>[(140 − age) × wt kg] ÷ (72 × SCr) × 0.85 if female</td></tr>
+              <tr><td>Corrected Ca²⁺</td><td>Measured Ca + 0.8 × (4 − albumin)</td></tr>
+              <tr><td>Corrected Na⁺</td><td>Measured Na + 1.6 × [(Glu − 100) ÷ 100]</td></tr>
+              <tr><td>mOsm/L</td><td>(g/L × 1000 ÷ MW) × i (number of dissociated particles)</td></tr>
+              <tr><td>PN Lipid kcal</td><td>10% = 1.1 kcal/mL • 20% = 2.0 kcal/mL • Dextrose = 3.4 kcal/g • Protein = 4 kcal/g</td></tr>
+              <tr><td>Specific Gravity</td><td>g = mL × SG • mL = g ÷ SG • 1 pt = 473 mL • 1 lb = 454 g</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <p class="disclaimer">Rx Coach independent study outline • Aligned with NAPLEX 2025/2026 Clinical Integration Framework.</p>
+  </main>
+
+  <script>
+    function applyCTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      const b = document.getElementById("cThemeBtn");
+      if (b) b.textContent = t === "dark" ? "☀️" : "🌙";
+    }
+    function toggleCTheme() {
+      const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyCTheme(cur);
+      try { localStorage.setItem("rxcoach_concepts_theme", cur); } catch {}
+    }
+    function filterConcepts(q) {
+      const term = (q || "").trim().toLowerCase();
+      document.querySelectorAll("section.sec-card").forEach(sec => {
+        const txt = sec.innerText.toLowerCase();
+        sec.style.display = !term || txt.includes(term) ? "" : "none";
+      });
+    }
+    try { const saved = localStorage.getItem("rxcoach_concepts_theme"); if (saved) applyCTheme(saved); } catch {}
+  </script>
+</body>
+</html>

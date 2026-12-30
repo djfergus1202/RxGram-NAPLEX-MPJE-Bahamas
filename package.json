@@ -1,0 +1,14 @@
+{
+  "name": "rx-coach-webservice",
+  "version": "1.0.0",
+  "description": "Rx Coach — Purple Instagram-style NAPLEX (200×220 Qs), Multi-State MPJE (8×100), and Bahamas Ch. 227 (100) webservice.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "MIT"
+}
